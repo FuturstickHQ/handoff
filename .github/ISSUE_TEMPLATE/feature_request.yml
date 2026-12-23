@@ -1,0 +1,51 @@
+name: Feature request
+description: Suggest an idea or improvement for FOSI Drop.
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        FOSI Drop is intentionally small and privacy-first: 1:1 transfers, direct over WebRTC, no accounts, no cloud storage, and no fake UI metrics. Before proposing a feature, consider whether it fits those principles — explain how if it is a change to them.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What are you trying to do, and what gets in the way today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the behavior you would like. Include alternatives you considered.
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Area
+      options:
+        - Pairing / sessions
+        - Transfer reliability / protocol
+        - Integrity and verification
+        - Saving files
+        - UI / accessibility
+        - Security / privacy
+        - Self-hosting / deployment
+        - Documentation
+    validations:
+      required: true
+  - type: textarea
+    id: principles
+    attributes:
+      label: Fit with project principles
+      description: Does this keep files out of the signaling server, avoid accounts/cloud storage, keep status honest, and respect browser limits? Note anything that would need to change.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and this has not been proposed.
+          required: true
+        - label: I am willing to help implement or test this if maintainers agree on the approach.

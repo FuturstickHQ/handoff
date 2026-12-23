@@ -1,0 +1,120 @@
+# FOSI Drop — production deployment
+#
+#   cp .env.example .env    # set DOMAIN, PUBLIC_URL (optional), TURN_* if needed
+#   docker compose up -d --build
+#
+# Optional TURN relay (coturn):
+#   cp infra/coturn/turnserver.conf.example infra/coturn/turnserver.conf   # edit it
+#   docker compose --profile turn up -d
+#
+# Local HTTPS with Caddy's internal CA:
+#   docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
+
+name: fosi-drop
+
+services:
+  signaling:
+    build:
+      context: .
+      dockerfile: apps/signaling/Dockerfile
+    image: fosi-drop-signaling:local
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 8787
+      # Browser origin allowed to use the signaling server. Must match the URL
+      # users open (https://<DOMAIN> unless PUBLIC_URL overrides it).
+      WEB_ORIGIN: ${PUBLIC_URL:-https://${DOMAIN:-drop.example.com}}
+      SESSION_TTL: ${SESSION_TTL:-300}
+      MAX_SESSION_PEERS: 2
+      DISCONNECT_GRACE: ${DISCONNECT_GRACE:-30}
+      PAIRED_SESSION_TTL_HOURS: ${PAIRED_SESSION_TTL_HOURS:-12}
+      MAX_SESSIONS: ${MAX_SESSIONS:-5000}
+      MAX_CONNECTIONS_PER_IP: ${MAX_CONNECTIONS_PER_IP:-30}
+      # One trusted proxy hop: Caddy sits in front of this container.
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
+      RATE_LIMIT_WINDOW_MS: ${RATE_LIMIT_WINDOW_MS:-60000}
+      RATE_LIMIT_MAX_EVENTS: ${RATE_LIMIT_MAX_EVENTS:-240}
+      RATE_LIMIT_MAX_JOINS: ${RATE_LIMIT_MAX_JOINS:-20}
+      RATE_LIMIT_MAX_CREATES: ${RATE_LIMIT_MAX_CREATES:-10}
+      STUN_SERVERS: ${STUN_SERVERS:-stun:stun.l.google.com:19302,stun:stun1.l.google.com:19302}
+      # Leave TURN_* empty to stay direct-only. For the bundled coturn profile see
+      # infra/coturn/turnserver.conf.example and docs/self-hosting.md.
+      TURN_URLS: ${TURN_URLS:-}
+      TURN_USERNAME: ${TURN_USERNAME:-}
+      TURN_CREDENTIAL: ${TURN_CREDENTIAL:-}
+      TURN_SECRET: ${TURN_SECRET:-}
+      TURN_TTL: ${TURN_TTL:-3600}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    expose:
+      - "8787"
+    networks:
+      - fosi-drop
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:8787/readyz').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        VITE_SIGNALING_URL: ${VITE_SIGNALING_URL:-}
+    image: fosi-drop-web:local
+    restart: unless-stopped
+    depends_on:
+      signaling:
+        condition: service_healthy
+    environment:
+      DOMAIN: ${DOMAIN:-drop.example.com}
+      LOCAL_DOMAIN: ${LOCAL_DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - fosi-drop
+    security_opt:
+      - no-new-privileges:true
+
+  # Optional TURN relay. Uses host networking so relay traffic can use the
+  # configured UDP port range directly. Enable with `--profile turn` after
+  # creating infra/coturn/turnserver.conf from the bundled example.
+  coturn:
+    image: coturn/coturn:4.6.3-r3-alpine
+    profiles: ["turn"]
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./infra/coturn/turnserver.conf:/etc/coturn/turnserver.conf:ro
+    command: ["-c", "/etc/coturn/turnserver.conf"]
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  fosi-drop:
+    driver: bridge
+
+volumes:
+  caddy_data:
+  caddy_config:

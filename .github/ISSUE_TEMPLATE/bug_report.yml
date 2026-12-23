@@ -1,0 +1,82 @@
+name: Bug report
+description: Something is broken or behaves differently than documented.
+title: "bug: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! For **security vulnerabilities**, do not use this form — follow [SECURITY.md](https://github.com/Futurstick2/fosi-drop/blob/main/SECURITY.md) instead.
+
+        Please remove pairing tokens, codes, file names, and other sensitive details from logs or screenshots before posting.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Web app (pairing / UI)
+        - Web app (transfer / saving)
+        - Signaling server
+        - Transfer engine or protocol packages
+        - Deployment (Docker / Caddy / coturn)
+        - Documentation
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the actual behavior and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ... in two browsers
+        2. Pair using ...
+        3. Select a file ...
+        4. Observe ...
+    validations:
+      required: true
+  - type: input
+    id: devices
+    attributes:
+      label: Browsers and devices
+      description: Browser names/versions and OS for both sides if relevant.
+      placeholder: Chrome 142 on Windows 11 ↔ Safari 19 on iOS 26
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Connection path shown by the badge
+      options:
+        - Direct P2P
+        - Relayed via TURN
+        - Unknown / never connected
+        - Not applicable
+  - type: dropdown
+    id: hosting
+    attributes:
+      label: How are you running FOSI Drop?
+      options:
+        - pnpm dev locally
+        - Docker Compose (bundled Caddy)
+        - Custom deployment / self-hosted
+        - Hosted instance
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs or errors
+      description: Browser console output or signaling logs with secrets removed. This field is automatically formatted as code.
+      render: shell
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and this has not been reported.
+          required: true
+        - label: I removed pairing tokens, codes, secrets, and personal data from this report.
+          required: true

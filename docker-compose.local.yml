@@ -1,0 +1,16 @@
+# Local HTTPS override: serves https://localhost with Caddy's internal CA.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
+#
+# Browsers will show a certificate warning until the internal CA is trusted.
+# For everyday local development prefer `pnpm dev` (plain http://localhost:5173).
+
+services:
+  signaling:
+    environment:
+      WEB_ORIGIN: https://localhost
+
+  web:
+    command: ["run", "--config", "/etc/caddy/Caddyfile.internal", "--adapter", "caddyfile"]
+    environment:
+      LOCAL_DOMAIN: localhost

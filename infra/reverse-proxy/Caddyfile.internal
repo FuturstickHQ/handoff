@@ -1,0 +1,14 @@
+# Local HTTPS with Caddy's internal CA. Used by docker-compose.local.yml for
+# testing at https://localhost (Caddy issues a certificate from its own CA).
+#
+# Browsers warn until that CA is trusted. For a quick local check accept the
+# certificate warning once, or run `pnpm dev` which serves plain http://localhost.
+
+{
+	admin off
+}
+
+{$LOCAL_DOMAIN:localhost} {
+	tls internal
+	import site.caddy
+}

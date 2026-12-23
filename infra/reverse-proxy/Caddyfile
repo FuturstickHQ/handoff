@@ -1,0 +1,17 @@
+# Production Caddyfile: serves the FOSI Drop web app and proxies signaling.
+#
+# Caddy obtains and renews HTTPS certificates automatically for DOMAIN.
+# Set DOMAIN in .env (for example drop.example.com) and make sure ports 80
+# and 443 (TCP + UDP for HTTP/3) reach this container.
+#
+# To receive ACME expiry notices, add an email to the global block:
+#   email you@example.com
+
+{
+	admin off
+}
+
+{$DOMAIN} {
+	import site.caddy
+	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+}

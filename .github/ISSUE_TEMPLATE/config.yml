@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/Futurstick2/fosi-drop/security/advisories/new
+    about: Please report security issues privately, not as public issues. See SECURITY.md.
+  - name: Contributing guide
+    url: https://github.com/Futurstick2/fosi-drop/blob/main/CONTRIBUTING.md
+    about: Development setup, project principles, and pull request expectations.
