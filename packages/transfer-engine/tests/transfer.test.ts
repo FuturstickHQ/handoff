@@ -376,13 +376,25 @@ describe("transfer engine — reliability and recovery", () => {
     const big = makeFile("interrupted.bin", new Uint8Array(300_000).fill(7), "application/octet-stream");
     await harness.sender.start([big]);
     await waitFor(() => harness.receiver.getSnapshot().status === "incoming");
+
+    // Disconnect from a snapshot callback as soon as a partial amount has been
+    // stored. Polling from the test can miss this window on slow runners: the
+    // small in-memory transfer can otherwise finish and verify first, and
+    // completed transfers are intentionally not cleared by session-reset.
+    let interruptedAtPartial = false;
+    const stopWatching = harness.receiver.on("snapshot", (snapshot) => {
+      if (interruptedAtPartial || snapshot.bytesTransferred <= 64 * 1024) return;
+      interruptedAtPartial = true;
+      harness.pair.disconnect();
+    });
+
     await harness.receiver.acceptIncoming();
-    await waitFor(() => harness.receiver.getSnapshot().bytesTransferred > 64 * 1024, 5000, "partial receive");
+    await waitFor(() => interruptedAtPartial, 5000, "partial receive");
+    stopWatching();
     expect(await harness.store.listTransfers()).toHaveLength(1);
 
     // Simulate a sender page reload: the old channel dies and a fresh sender
     // engine without file handles reconnects to a fresh receiver engine.
-    harness.pair.disconnect();
     harness.sender.dispose();
     harness.receiver.dispose();
     await new Promise((resolve) => setTimeout(resolve, 30));
