@@ -6,9 +6,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting a bug! For **security vulnerabilities**, do not use this form — report them privately as described in [SECURITY.md](https://github.com/Futurstick2/fosi-drop/blob/main/.github/SECURITY.md).
+        Thanks for reporting a bug! For **security vulnerabilities**, do not use this form — report them privately as described in [SECURITY.md](https://github.com/FuturstickHQ/handoff/blob/main/.github/SECURITY.md).
 
-        Please remove pairing tokens, codes, file names, and other sensitive or personal details from logs, screenshots, and this report before posting. For usage questions, see [SUPPORT.md](https://github.com/Futurstick2/fosi-drop/blob/main/.github/SUPPORT.md).
+        Please remove pairing tokens, codes, file names, and other sensitive or personal details from logs, screenshots, and this report before posting. For usage questions, see [SUPPORT.md](https://github.com/FuturstickHQ/handoff/blob/main/.github/SUPPORT.md).
   - type: textarea
     id: description
     attributes:

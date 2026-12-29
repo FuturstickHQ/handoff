@@ -13,9 +13,9 @@ questions and support, see [SUPPORT.md](SUPPORT.md).
 
 ### Report a bug
 
-- Search existing [issues](https://github.com/Futurstick2/fosi-drop/issues) and
-  [discussions](https://github.com/Futurstick2/fosi-drop/discussions) first.
-- Open a [Bug report](https://github.com/Futurstick2/fosi-drop/issues/new/choose)
+- Search existing [issues](https://github.com/FuturstickHQ/handoff/issues) and
+  [discussions](https://github.com/FuturstickHQ/handoff/discussions) first.
+- Open a [Bug report](https://github.com/FuturstickHQ/handoff/issues/new/choose)
   using the issue form. Include the Handoff version (or commit), how you run
   Handoff, operating system and browser versions for both devices when
   relevant, reproduction steps, and expected versus actual behavior.
@@ -27,9 +27,9 @@ questions and support, see [SUPPORT.md](SUPPORT.md).
 ### Propose a feature
 
 - Open a
-  [Feature request](https://github.com/Futurstick2/fosi-drop/issues/new/choose)
+  [Feature request](https://github.com/FuturstickHQ/handoff/issues/new/choose)
   using the issue form. For larger or early ideas, start a thread in
-  [GitHub Discussions](https://github.com/Futurstick2/fosi-drop/discussions)
+  [GitHub Discussions](https://github.com/FuturstickHQ/handoff/discussions)
   first.
 - Describe the problem or use case, the proposed solution, the alternatives you
   considered, and how the idea fits the project principles below. Features that
@@ -72,8 +72,8 @@ Keep these non-negotiables in mind for every change:
 ## Getting started
 
 ```bash
-git clone https://github.com/Futurstick2/fosi-drop.git
-cd fosi-drop
+git clone https://github.com/FuturstickHQ/handoff.git
+cd handoff
 pnpm install
 pnpm --filter @fosi-drop/web exec playwright install chromium   # optional, for E2E
 pnpm dev
@@ -209,9 +209,9 @@ consume the built output.
 1. **Fork** the repository on GitHub, then clone your fork:
 
    ```bash
-   git clone https://github.com/<your-username>/fosi-drop.git
-   cd fosi-drop
-   git remote add upstream https://github.com/Futurstick2/fosi-drop.git
+   git clone https://github.com/<your-username>/handoff.git
+   cd handoff
+   git remote add upstream https://github.com/FuturstickHQ/handoff.git
    ```
 
 2. **Create a branch** from the latest upstream `main` (see

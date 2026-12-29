@@ -8,7 +8,7 @@ body:
       value: |
         Handoff is intentionally small and privacy-first: 1:1 transfers, direct over WebRTC, no accounts, no cloud storage, and no fake UI metrics. Before proposing a feature, consider whether it fits those principles — explain how if it is a change to them.
 
-        Have an open-ended question or idea? Try [GitHub Discussions](https://github.com/Futurstick2/fosi-drop/discussions) first. For support options, see [SUPPORT.md](https://github.com/Futurstick2/fosi-drop/blob/main/.github/SUPPORT.md).
+        Have an open-ended question or idea? Try [GitHub Discussions](https://github.com/FuturstickHQ/handoff/discussions) first. For support options, see [SUPPORT.md](https://github.com/FuturstickHQ/handoff/blob/main/.github/SUPPORT.md).
   - type: textarea
     id: problem
     attributes:

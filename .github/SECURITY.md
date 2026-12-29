@@ -12,7 +12,7 @@ Report vulnerabilities privately through one of these channels:
 
 1. **GitHub private vulnerability reporting** — where enabled, open the
    repository's **Security** tab and choose **Report a vulnerability**
-   ([GitHub Security Advisories](https://github.com/Futurstick2/fosi-drop/security/advisories/new)).
+   ([GitHub Security Advisories](https://github.com/FuturstickHQ/handoff/security/advisories/new)).
    This is the preferred channel.
 2. If private reporting is not yet enabled for the repository, open a minimal
    public issue that only asks a maintainer to open a private channel. Do not

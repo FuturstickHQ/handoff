@@ -47,8 +47,8 @@ For local-only evaluation, jump to [Local HTTPS](#local-https-internal-ca).
 ## Production deployment with Docker Compose
 
 ```bash
-git clone <repository-url> fosi-drop
-cd fosi-drop
+git clone <repository-url> handoff
+cd handoff
 cp .env.example .env
 # Edit .env: set DOMAIN, optionally PUBLIC_URL, review limits
 docker compose up -d --build

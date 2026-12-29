@@ -46,7 +46,7 @@
 
 ## Security checklist
 
-- [ ] I read [CONTRIBUTING.md](https://github.com/Futurstick2/fosi-drop/blob/main/.github/CONTRIBUTING.md) and the change respects the project principles.
+- [ ] I read [CONTRIBUTING.md](https://github.com/FuturstickHQ/handoff/blob/main/.github/CONTRIBUTING.md) and the change respects the project principles.
 - [ ] File bytes still never pass through the signaling server, and no pairing tokens, file names, file contents, or secrets are logged.
 - [ ] Incoming data is validated with the schemas in `packages/protocol`, and rate/length limits are respected.
 - [ ] No new third-party runtime dependency was added without justification (or none was added).

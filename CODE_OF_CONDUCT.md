@@ -60,7 +60,7 @@ representative at an online or offline event.
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
 reported to the community leaders responsible for enforcement privately through
-[GitHub private reporting](https://github.com/Futurstick2/fosi-drop/security/advisories/new).
+[GitHub private reporting](https://github.com/FuturstickHQ/handoff/security/advisories/new).
 Choose **Report a vulnerability** or open a confidential advisory addressed to
 the maintainers; do not include sensitive details in a public issue. Reports are
 visible only to the reporter and the repository maintainers.
