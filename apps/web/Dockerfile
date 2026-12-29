@@ -34,7 +34,7 @@ RUN pnpm --filter @fosi-drop/protocol build \
  && pnpm --filter @fosi-drop/transfer-engine build \
  && pnpm --filter @fosi-drop/web build
 
-FROM caddy:2.10-alpine AS runtime
+FROM caddy:2.11-alpine AS runtime
 COPY --from=build /repo/apps/web/dist /srv
 COPY infra/reverse-proxy /etc/caddy
 EXPOSE 80 443 443/udp
