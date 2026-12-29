@@ -33,7 +33,7 @@ const TRUST_POINTS = [
   { value: "0", label: "bytes stored on our servers" },
   { value: "SHA-256", label: "integrity check on every file" },
   { value: "DTLS-SRTP", label: "encrypted peer-to-peer channel" },
-  { value: "AGPL-3.0", label: "open source, auditable code" },
+  { value: "Apache-2.0", label: "open source, auditable code" },
 ];
 
 export function HomePage() {

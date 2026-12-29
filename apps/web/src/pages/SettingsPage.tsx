@@ -358,7 +358,7 @@ export function SettingsPage() {
                 About Handoff
               </h2>
               <p className="mt-1 text-sm text-muted">
-                Version 0.1.0 · An open source project by FOSI · Licensed under AGPL-3.0
+                Version 0.1.0 · An open source project by FOSI · Licensed under Apache-2.0
               </p>
             </div>
             <span className="rounded-full border border-accent/25 bg-accent-soft px-3 py-1 text-xs font-medium text-accent">

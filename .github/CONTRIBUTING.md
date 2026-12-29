@@ -337,5 +337,5 @@ relative links resolve from the file you edited.
 ## License
 
 By contributing, you agree that your contributions are licensed under the
-GNU Affero General Public License v3.0 only (AGPL-3.0-only), the same license
-as the project. See [LICENSE](../LICENSE).
+Apache License, Version 2.0 (Apache-2.0), the same license as the project. See
+[LICENSE](../LICENSE).

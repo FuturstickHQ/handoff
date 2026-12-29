@@ -40,7 +40,7 @@ server and Caddy.
   every payload, rate limiting, message-size caps, hashed pairing credentials,
   optional short-lived TURN credentials, and Caddy security headers (CSP, HSTS,
   …).
-- **Open source.** Licensed under AGPL-3.0-only.
+- **Open source.** Licensed under Apache-2.0.
 
 ## How it works
 
@@ -401,10 +401,11 @@ conventions. For questions and support, see
 
 ## License
 
-Handoff is free software licensed under the
-**GNU Affero General Public License v3.0 only (AGPL-3.0-only)**. See
-[LICENSE](LICENSE). If you run a modified version as a network service, the
-AGPL requires you to offer its source to users of that service.
+Handoff is open source software licensed under the
+**Apache License, Version 2.0 (Apache-2.0)**. See [LICENSE](LICENSE). You may
+use, modify, and distribute Handoff, including in commercial or closed-source
+products and as a hosted service, subject to the license terms — preserve
+copyright and license notices and state significant changes.
 
 ---
 
