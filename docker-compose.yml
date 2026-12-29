@@ -101,7 +101,7 @@ services:
   # configured UDP port range directly. Enable with `--profile turn` after
   # creating infra/coturn/turnserver.conf from the bundled example.
   coturn:
-    image: coturn/coturn:4.6.3-r3-alpine
+    image: coturn/coturn:4.7.0-r3-alpine
     profiles: ["turn"]
     restart: unless-stopped
     network_mode: host
