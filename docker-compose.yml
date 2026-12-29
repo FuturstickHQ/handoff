@@ -1,4 +1,4 @@
-# FOSI Drop — production deployment
+# Handoff — production deployment
 #
 #   cp .env.example .env    # set DOMAIN, PUBLIC_URL (optional), TURN_* if needed
 #   docker compose up -d --build

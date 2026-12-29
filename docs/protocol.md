@@ -1,6 +1,6 @@
 # Protocol
 
-FOSI Drop uses two protocols:
+Handoff uses two protocols:
 
 1. **Signaling protocol** — Socket.IO events between browser and signaling
    server, plus three HTTP endpoints. Carries session setup and WebRTC

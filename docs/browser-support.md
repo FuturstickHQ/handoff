@@ -1,6 +1,6 @@
 # Browser support and limitations
 
-FOSI Drop uses standard browser APIs: WebRTC DataChannels, IndexedDB,
+Handoff uses standard browser APIs: WebRTC DataChannels, IndexedDB,
 `crypto.subtle`, `navigator.clipboard`, and optionally the File System Access
 API, Wake Lock, and `getUserMedia` (for QR scanning). Capabilities are
 feature-detected at runtime and the UI adapts instead of assuming a specific
@@ -46,7 +46,7 @@ WebKit, so their behavior matches Safari rather than desktop Chromium.
 
 ## Saving files
 
-FOSI Drop never starts a download automatically; every save is a user action.
+Handoff never starts a download automatically; every save is a user action.
 
 1. **File System Access API available** (most Chromium desktop browsers):
    - Per file: **Download** opens a save dialog and streams verified chunks
@@ -66,7 +66,7 @@ FOSI Drop never starts a download automatically; every save is a user action.
 
 Saving uses sanitized **base names** with unique suffixes; the folder
 structure of a dropped folder is shown in the UI but is not recreated on disk.
-Received files are never opened or executed by FOSI Drop.
+Received files are never opened or executed by Handoff.
 
 ## Resume and reload behavior by environment
 
@@ -95,7 +95,7 @@ Resume depends on browser storage surviving a reload:
   the UI never claims completion for unwritten data.
 - Private/incognito windows may cap or clear storage aggressively when the tab
   closes. Do not rely on resume across private-window sessions.
-- Clearing site data for the FOSI Drop origin deletes partial and completed
+- Clearing site data for the Handoff origin deletes partial and completed
   stored transfers.
 - Partial transfers older than 72 hours are pruned when the app opens the
   store.
@@ -116,7 +116,7 @@ Resume depends on browser storage surviving a reload:
 - **Mobile background limits:** switching apps, locking the screen, or heavy
   OS memory pressure may suspend the browser tab and pause the transfer.
   Wakelock is requested while a transfer is active where supported, but it
-  cannot prevent OS-level suspension. Keep the FOSI Drop tab in the foreground
+  cannot prevent OS-level suspension. Keep the Handoff tab in the foreground
   for long transfers.
 - **Battery saver / data saver** modes may throttle background networking in
   some browsers.
@@ -142,7 +142,7 @@ Resume depends on browser storage surviving a reload:
 - **Unit tests (Vitest + jsdom):** protocol schemas, signaling session logic
   (Node), transfer engine (simulated channel including drops/corruption/
   resume), stores, save helpers, file selection helpers, settings, session
-  store logic. 84 tests across the workspace.
+  store logic. 86 tests across the workspace.
 - **End-to-end tests (Playwright + headless Chromium):** two separate browser
   contexts with real WebRTC, real files, real IndexedDB, and real downloads
   where the File System Access API is disabled to exercise the fallback.

@@ -1,4 +1,6 @@
+import { existsSync } from "node:fs";
 import { createServer, type Server as HttpServer } from "node:http";
+import path from "node:path";
 import cors from "cors";
 import express, { type NextFunction, type Request, type Response } from "express";
 import { rateLimit } from "express-rate-limit";
@@ -56,12 +58,80 @@ export function createSignalingServer(
     });
 
   const allowedOrigins = new Set(config.webOrigins);
+  const webDistDir = config.webDistDir;
+  const webIndex = webDistDir ? path.join(webDistDir, "index.html") : null;
+  if (webDistDir && !existsSync(webIndex as string)) {
+    throw new Error(`WEB_DIST_DIR does not contain a built web app (index.html is missing): ${webDistDir}`);
+  }
   const startedAt = Date.now();
   let shuttingDown = false;
 
   const app = express();
   app.disable("x-powered-by");
   if (config.trustProxyHops > 0) app.set("trust proxy", config.trustProxyHops);
+
+  // Optional single-process hosting: serve the built web app on the same
+  // origin as the API and Socket.IO (used by `pnpm share` and simple
+  // self-hosting without a reverse proxy). The app gets its own CSP; the API
+  // below keeps the strict `default-src 'none'` policy.
+  if (webDistDir && webIndex) {
+    app.use(
+      helmet({
+        contentSecurityPolicy: {
+          useDefaults: false,
+          directives: {
+            defaultSrc: ["'self'"],
+            scriptSrc: ["'self'"],
+            styleSrc: ["'self'", "'unsafe-inline'"],
+            imgSrc: ["'self'", "data:", "blob:"],
+            fontSrc: ["'self'"],
+            connectSrc: ["'self'", "ws:", "wss:"],
+            mediaSrc: ["'self'", "blob:"],
+            frameAncestors: ["'none'"],
+            baseUri: ["'none'"],
+            formAction: ["'self'"],
+            objectSrc: ["'none'"],
+          },
+        },
+        crossOriginResourcePolicy: { policy: "same-site" },
+        hsts: config.nodeEnv === "production" ? undefined : false,
+      }),
+    );
+    const assetsPrefix = `${path.join(webDistDir, "assets")}${path.sep}`;
+    app.use(
+      express.static(webDistDir, {
+        index: false,
+        redirect: false,
+        setHeaders: (res, filePath) => {
+          // Vite emits content-hashed bundles under /assets; everything else
+          // (index.html, favicon, theme.js) is revalidated on each visit.
+          res.setHeader(
+            "Cache-Control",
+            filePath.startsWith(assetsPrefix) ? "public, max-age=31536000, immutable" : "no-cache",
+          );
+        },
+      }),
+    );
+    // SPA fallback for extension-less paths that are not server endpoints.
+    // The client uses hash routing, so this mainly covers "/" and deep links.
+    app.use((req, res, next) => {
+      if (req.method !== "GET" && req.method !== "HEAD") return next();
+      const pathname = req.path;
+      if (
+        pathname.startsWith("/api") ||
+        pathname === "/healthz" ||
+        pathname === "/readyz" ||
+        pathname.startsWith("/socket.io")
+      ) {
+        return next();
+      }
+      if (path.extname(pathname)) return next();
+      res.setHeader("Cache-Control", "no-cache");
+      res.sendFile(webIndex, (error) => {
+        if (error) next(error);
+      });
+    });
+  }
 
   app.use(
     helmet({

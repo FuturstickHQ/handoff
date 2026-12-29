@@ -39,7 +39,7 @@ export function buildPairingUrl(webOrigin: string, token: string): string {
 
 /**
  * Extracts a pairing credential from scanned QR text.
- * Only FOSI Drop pairing URLs are accepted. Returns null for anything else.
+ * Only Handoff pairing URLs are accepted. Returns null for anything else.
  */
 export function parsePairingQr(
   text: string,

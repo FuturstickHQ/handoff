@@ -1,4 +1,4 @@
-# Production Caddyfile: serves the FOSI Drop web app and proxies signaling.
+# Production Caddyfile: serves the Handoff web app and proxies signaling.
 #
 # Caddy obtains and renews HTTPS certificates automatically for DOMAIN.
 # Set DOMAIN in .env (for example drop.example.com) and make sure ports 80

@@ -1,6 +1,6 @@
 # @fosi-drop/signaling
 
-Signaling server for FOSI Drop. It pairs two peers, relays WebRTC session
+Signaling server for Handoff. It pairs two peers, relays WebRTC session
 descriptions and ICE candidates, and hands out ICE server configuration. It
 never sees file bytes.
 

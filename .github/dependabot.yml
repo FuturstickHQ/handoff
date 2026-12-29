@@ -1,35 +1,68 @@
 version: 2
+
+# Conservative, weekly dependency updates.
+# Minor and patch updates are grouped to reduce pull request noise; major
+# updates are opened individually so they get dedicated review.
 updates:
+  # pnpm workspace: the root package.json + pnpm-lock.yaml cover apps/* and
+  # packages/* (pnpm-workspace.yaml).
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: monthly
+      interval: weekly
     open-pull-requests-limit: 5
     groups:
-      dev-dependencies:
+      npm-development-minor-patch:
         dependency-type: development
-      production-dependencies:
+        update-types:
+          - minor
+          - patch
+      npm-production-minor-patch:
         dependency-type: production
+        update-types:
+          - minor
+          - patch
     commit-message:
       prefix: chore(deps)
 
+  # Actions used in .github/workflows/.
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: monthly
+      interval: weekly
+    open-pull-requests-limit: 3
+    groups:
+      github-actions-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
     commit-message:
       prefix: chore(ci)
 
+  # Base images in the Dockerfiles (node, caddy).
   - package-ecosystem: docker
     directory: /apps/signaling
     schedule:
-      interval: monthly
+      interval: weekly
+    open-pull-requests-limit: 3
     commit-message:
       prefix: chore(docker)
 
   - package-ecosystem: docker
     directory: /apps/web
     schedule:
-      interval: monthly
+      interval: weekly
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: chore(docker)
+
+  # Images referenced by docker-compose.yml (for example, coturn).
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
     commit-message:
       prefix: chore(docker)

@@ -1,3 +1,4 @@
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { loadConfig } from "../src/config.js";
 import { buildIceServers, hashPairingCode, hashSecret, safeEqualHex } from "../src/security/crypto.js";
@@ -7,6 +8,7 @@ describe("signaling configuration", () => {
     const config = loadConfig({});
     expect(config.port).toBe(8787);
     expect(config.webOrigins).toEqual(["http://localhost:5173"]);
+    expect(config.webDistDir).toBeNull();
     expect(config.stunServers.length).toBeGreaterThan(0);
     expect(config.turn).toBeNull();
     expect(config.sessionTtlMs).toBe(300_000);
@@ -20,8 +22,10 @@ describe("signaling configuration", () => {
       TURN_TTL: "600",
       STUN_SERVERS: "stun:stun.example.com:3478",
       SESSION_TTL: "120",
+      WEB_DIST_DIR: "apps/web/dist",
     });
     expect(config.webOrigins).toEqual(["https://drop.example.com", "https://www.drop.example.com"]);
+    expect(config.webDistDir).toBe(path.resolve("apps/web/dist"));
     expect(config.turn?.urls).toHaveLength(2);
     expect(config.turn?.secret).toBe("s3cret");
     expect(config.turn?.ttlSeconds).toBe(600);

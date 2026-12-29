@@ -1,4 +1,4 @@
-# FOSI Drop — coturn configuration example
+# Handoff — coturn configuration example
 #
 # Copy to infra/coturn/turnserver.conf, replace the placeholder secret and
 # configure external-ip when the host is behind NAT, then start the optional
@@ -6,7 +6,7 @@
 #
 #   docker compose --profile turn up -d
 #
-# Use the same secret as TURN_SECRET in .env. FOSI Drop then hands out
+# Use the same secret as TURN_SECRET in .env. Handoff then hands out
 # short-lived HMAC credentials (coturn REST API); the secret itself never
 # reaches browsers.
 

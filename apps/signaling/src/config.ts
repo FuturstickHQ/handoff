@@ -1,3 +1,4 @@
+import path from "node:path";
 import { z } from "zod";
 
 const csv = (value: string | undefined): string[] =>
@@ -11,6 +12,9 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65_535).default(8787),
   HOST: z.string().min(1).max(255).default("0.0.0.0"),
   WEB_ORIGIN: z.string().default("http://localhost:5173"),
+  // Optional directory containing a built web app (apps/web/dist). When set,
+  // the signaling server also serves the static app on the same port.
+  WEB_DIST_DIR: z.string().default(""),
   SESSION_TTL: z.coerce.number().int().min(60).max(3600).default(300),
   MAX_SESSION_PEERS: z.coerce.number().int().min(2).max(2).default(2),
   DISCONNECT_GRACE: z.coerce.number().int().min(5).max(300).default(30),
@@ -44,6 +48,7 @@ export interface AppConfig {
   port: number;
   host: string;
   webOrigins: string[];
+  webDistDir: string | null;
   sessionTtlMs: number;
   maxSessionPeers: number;
   disconnectGraceMs: number;
@@ -119,6 +124,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     port: data.PORT,
     host: data.HOST,
     webOrigins: origins,
+    webDistDir: data.WEB_DIST_DIR.trim() ? path.resolve(data.WEB_DIST_DIR.trim()) : null,
     sessionTtlMs: data.SESSION_TTL * 1000,
     maxSessionPeers: data.MAX_SESSION_PEERS,
     disconnectGraceMs: data.DISCONNECT_GRACE * 1000,
@@ -145,6 +151,7 @@ export function defaultTestConfig(overrides: Partial<AppConfig> = {}): AppConfig
     port: 0,
     host: "127.0.0.1",
     webOrigins: ["http://localhost:5173"],
+    webDistDir: null,
     sessionTtlMs: 300_000,
     maxSessionPeers: 2,
     disconnectGraceMs: 50,

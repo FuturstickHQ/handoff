@@ -1,3 +1,6 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { io as createClient, type Socket } from "socket.io-client";
 import type {
@@ -162,6 +165,66 @@ describe("HTTP endpoints", () => {
 
     const missing = await fetch(`${base}/api/does-not-exist`);
     expect(missing.status).toBe(404);
+  });
+
+  it("serves a built web app with its own CSP when webDistDir is configured", async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "handoff-web-"));
+    try {
+      mkdirSync(path.join(dir, "assets"));
+      writeFileSync(path.join(dir, "index.html"), "<!doctype html><title>Handoff</title>");
+      writeFileSync(path.join(dir, "theme.js"), "console.log('theme')");
+      writeFileSync(path.join(dir, "assets", "app-abc123.js"), "console.log('app')");
+
+      const server = await startServer({ webDistDir: dir });
+      const port = (server.httpServer.address() as { port: number }).port;
+      const base = `http://127.0.0.1:${port}`;
+
+      const indexRes = await fetch(`${base}/`);
+      expect(indexRes.status).toBe(200);
+      expect(indexRes.headers.get("content-type")).toContain("text/html");
+      expect(indexRes.headers.get("cache-control")).toBe("no-cache");
+      const csp = indexRes.headers.get("content-security-policy") ?? "";
+      expect(csp).toContain("default-src 'self'");
+      expect(csp).not.toContain("default-src 'none'");
+      expect(await indexRes.text()).toContain("<title>Handoff</title>");
+
+      // Deep links without a file extension fall back to the SPA shell.
+      const deepRes = await fetch(`${base}/some/deep/link`);
+      expect(deepRes.status).toBe(200);
+      expect(await deepRes.text()).toContain("<title>Handoff</title>");
+
+      const assetRes = await fetch(`${base}/assets/app-abc123.js`);
+      expect(assetRes.status).toBe(200);
+      expect(assetRes.headers.get("cache-control")).toContain("immutable");
+
+      const themeRes = await fetch(`${base}/theme.js`);
+      expect(themeRes.status).toBe(200);
+      expect(themeRes.headers.get("cache-control")).toBe("no-cache");
+
+      const missingRes = await fetch(`${base}/missing.js`);
+      expect(missingRes.status).toBe(404);
+
+      // Server endpoints still win over the SPA fallback and keep the API CSP.
+      const configRes = await fetch(`${base}/api/config`);
+      expect(configRes.status).toBe(200);
+      expect(configRes.headers.get("content-security-policy")).toContain("default-src 'none'");
+      expect(((await configRes.json()) as { turnEnabled: boolean }).turnEnabled).toBe(false);
+
+      const healthRes = await fetch(`${base}/healthz`);
+      expect(healthRes.status).toBe(200);
+      expect(healthRes.headers.get("content-security-policy")).toContain("default-src 'none'");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("fails fast when webDistDir has no index.html", () => {
+    const emptyDir = mkdtempSync(path.join(tmpdir(), "handoff-empty-"));
+    try {
+      expect(() => createSignalingServer(defaultTestConfig({ webDistDir: emptyDir }))).toThrow(/index\.html/);
+    } finally {
+      rmSync(emptyDir, { recursive: true, force: true });
+    }
   });
 
   it("does not advertise TURN when it is not configured", async () => {

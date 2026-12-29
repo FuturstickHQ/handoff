@@ -48,7 +48,7 @@ function describe(connection: ConnectionInfo): BadgeDescriptor {
       tone: "warn",
       label: "Reconnecting…",
       icon: <IconRetry className="text-[0.95em]" />,
-      title: "The peer-to-peer connection dropped. FOSI Drop is re-establishing it automatically.",
+      title: "The peer-to-peer connection dropped. Handoff is re-establishing it automatically.",
     };
   }
   return {

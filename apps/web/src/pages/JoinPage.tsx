@@ -25,7 +25,7 @@ import {
 } from "../stores/sessionStore";
 
 export function JoinPage() {
-  useDocumentTitle("Join a session · FOSI Drop");
+  useDocumentTitle("Join a session · Handoff");
   const [searchParams] = useSearchParams();
   const token = searchParams.get("t");
   const navigate = useNavigate();
@@ -70,7 +70,7 @@ export function JoinPage() {
     const parsed = parsePairingQr(text);
     if (!parsed) {
       setScanError(
-        "That QR code isn't a FOSI Drop pairing code. Ask the other device to show its FOSI Drop QR code, or type the 6-character code.",
+        "That QR code isn't a Handoff pairing code. Ask the other device to show its Handoff QR code, or type the 6-character code.",
       );
       return;
     }
@@ -87,7 +87,10 @@ export function JoinPage() {
     }
     if (state.phase === "waiting" || state.phase === "pending") {
       const currentSelf = selfPeerFrom(state);
-      if (currentSelf?.isHost) navigate("/pair", { replace: true });
+      if (currentSelf?.isHost) {
+        const intent = state.session?.intent === "receive" ? "receive" : "send";
+        navigate(`/pair?intent=${intent}`, { replace: true });
+      }
       return;
     }
     if (state.phase === "connecting") return;
@@ -105,9 +108,10 @@ export function JoinPage() {
   // Hosts who land here are redirected to their pairing screen.
   useEffect(() => {
     if ((phase === "waiting" || phase === "pending") && self?.isHost) {
-      navigate("/pair", { replace: true });
+      const intent = session?.intent === "receive" ? "receive" : "send";
+      navigate(`/pair?intent=${intent}`, { replace: true });
     }
-  }, [phase, self, navigate]);
+  }, [phase, self, session, navigate]);
 
   // Stop the camera as soon as we leave the entry screen.
   useEffect(() => {
@@ -156,57 +160,63 @@ export function JoinPage() {
   if (phase === "pending" && session && !self?.isHost) {
     return (
       <div className="mx-auto flex w-full max-w-xl flex-col items-center px-4 pt-12 sm:px-6 sm:pt-20">
-        <Card className="animate-fade-up w-full p-7 text-center sm:p-9">
-          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-violet/25 bg-violet/10 text-2xl text-violet">
-            <IconDevices />
-          </span>
-          <p className="mt-5 text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-faint">
-            Connection request sent
-          </p>
-          <h1 className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-fg">
-            Waiting for {host?.displayName ?? "the other device"} to approve
-          </h1>
-          <p className="mt-2 text-sm leading-relaxed text-muted">
-            The other device received your request and needs to approve it before the connection is
-            opened. Keep this page open.
-          </p>
+        <Card className="card-sheen animate-fade-up w-full overflow-hidden p-7 text-center sm:p-10">
+          <div
+            className="pointer-events-none absolute -right-24 -top-28 h-60 w-60 rounded-full bg-violet/15 blur-3xl"
+            aria-hidden="true"
+          />
+          <div className="relative">
+            <span className="pulse-rings mx-auto flex h-16 w-16 items-center justify-center rounded-3xl border border-violet/30 bg-violet/10 text-2xl text-violet shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]">
+              <IconDevices />
+            </span>
+            <p className="mt-5 text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-faint">
+              Connection request sent
+            </p>
+            <h1 className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-fg sm:text-[1.7rem]">
+              Waiting for {host?.displayName ?? "the other device"} to approve
+            </h1>
+            <p className="mt-2 text-sm leading-relaxed text-muted">
+              The other device received your request and needs to approve it before the connection is
+              opened. Keep this page open.
+            </p>
 
-          {host && (
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs text-muted">
-              <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface-2/60 px-3 py-1.5">
-                <IconShield className="text-ok" />
-                {host.displayName}
-              </span>
-              <span className="rounded-full border border-line bg-surface-2/60 px-3 py-1.5">
-                {deviceSummary(host)}
-              </span>
-              <span className="rounded-full border border-line bg-surface-2/60 px-3 py-1.5">
-                {host.role === "sender" ? "Will send files" : "Will receive files"}
-              </span>
+            {host && (
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs text-muted">
+                <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface-2/60 px-3 py-1.5">
+                  <IconShield className="text-ok" />
+                  {host.displayName}
+                </span>
+                <span className="rounded-full border border-line bg-surface-2/60 px-3 py-1.5">
+                  {deviceSummary(host)}
+                </span>
+                <span className="rounded-full border border-line bg-surface-2/60 px-3 py-1.5">
+                  {host.role === "sender" ? "Will send files" : "Will receive files"}
+                </span>
+              </div>
+            )}
+
+            {peerOffline && (
+              <Notice tone="warn" icon={<IconAlert />} className="mt-5 text-left">
+                The other device went offline. Your request stays open for a short while — it will
+                continue automatically when they return.
+              </Notice>
+            )}
+            {signaling === "reconnecting" && (
+              <Notice tone="warn" icon={<IconAlert />} className="mt-5 text-left">
+                Reconnecting to the signaling server. Your request will continue automatically.
+              </Notice>
+            )}
+
+            <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-line bg-surface-2/50 px-4 py-2 text-sm text-muted">
+              <Spinner className="h-4 w-4 text-accent" />
+              Waiting for approval…
             </div>
-          )}
 
-          {peerOffline && (
-            <Notice tone="warn" icon={<IconAlert />} className="mt-5 text-left">
-              The other device went offline. Your request stays open for a short while — it will
-              continue automatically when they return.
-            </Notice>
-          )}
-          {signaling === "reconnecting" && (
-            <Notice tone="warn" icon={<IconAlert />} className="mt-5 text-left">
-              Reconnecting to the signaling server. Your request will continue automatically.
-            </Notice>
-          )}
-
-          <div className="mt-6 flex items-center justify-center gap-2 text-sm text-muted">
-            <Spinner className="h-4 w-4 text-accent" />
-            Waiting for approval…
-          </div>
-
-          <div className="mt-6">
-            <Button variant="secondary" onClick={() => void cancelRequest()} loading={leaving}>
-              Cancel request
-            </Button>
+            <div className="mt-6">
+              <Button variant="secondary" onClick={() => void cancelRequest()} loading={leaving}>
+                Cancel request
+              </Button>
+            </div>
           </div>
         </Card>
       </div>
@@ -217,9 +227,11 @@ export function JoinPage() {
   if (phase === "connecting" || phase === "paired" || phase === "waiting") {
     return (
       <div className="mx-auto flex w-full max-w-xl flex-col items-center px-4 pt-16 sm:px-6 sm:pt-24">
-        <Card className="w-full p-8 text-center">
-          <Spinner className="mx-auto h-6 w-6 text-accent" />
-          <h1 className="mt-4 font-display text-xl font-semibold tracking-tight text-fg">
+        <Card className="card-sheen w-full p-8 text-center sm:p-10">
+          <span className="pulse-rings mx-auto flex h-16 w-16 items-center justify-center rounded-3xl border border-accent/25 bg-accent-soft text-accent">
+            <Spinner className="h-6 w-6" />
+          </span>
+          <h1 className="mt-5 font-display text-xl font-semibold tracking-tight text-fg">
             {phase === "connecting" ? "Restoring your session…" : "Opening your session…"}
           </h1>
           <p className="mt-2 text-sm text-muted">
@@ -236,7 +248,7 @@ export function JoinPage() {
   if (phase === "ended") {
     return (
       <div className="mx-auto flex w-full max-w-xl flex-col items-center px-4 pt-12 sm:px-6 sm:pt-20">
-        <Card className="animate-fade-up w-full p-7 text-center sm:p-9">
+        <Card className="card-sheen animate-fade-up w-full p-7 text-center sm:p-10">
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-line bg-surface-2 text-2xl text-muted">
             {tokenFlow ? <IconAlert /> : <IconShield />}
           </span>
@@ -246,7 +258,7 @@ export function JoinPage() {
           <p className="mt-2 text-sm leading-relaxed text-muted">
             {endReason ?? "This session has ended. Ask the other device to show a new code."}
           </p>
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-2">
             <Button variant="primary" icon={<IconQr />} onClick={() => void startOver()}>
               Enter a new code
             </Button>
@@ -268,142 +280,160 @@ export function JoinPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col items-center px-4 pt-10 sm:px-6 sm:pt-16">
-      <Card className="animate-fade-up w-full p-6 sm:p-8">
-        <div className="flex items-start gap-4">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-accent/25 bg-accent-soft text-2xl text-accent">
-            <IconQr />
-          </span>
-          <div>
-            <h1 className="font-display text-2xl font-semibold tracking-tight text-fg">
-              Join a session
-            </h1>
-            <p className="mt-1 text-sm leading-relaxed text-muted">
-              Enter the 6-character code shown on the other device, or scan its QR code. Only join
-              devices you trust.
-            </p>
-          </div>
-        </div>
-
-        {displayError && (
-          <Notice tone="danger" icon={<IconAlert />} className="mt-5">
-            {displayError}
-          </Notice>
-        )}
-
-        <form onSubmit={onSubmit} className="mt-6" noValidate>
-          <label
-            htmlFor="pairing-code-input"
-            className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-faint"
-          >
-            Pairing code
-          </label>
-          <div className="mt-2 flex flex-col gap-2 sm:flex-row">
-            <input
-              id="pairing-code-input"
-              name="code"
-              type="text"
-              inputMode="text"
-              autoCapitalize="characters"
-              autoCorrect="off"
-              autoComplete="off"
-              spellCheck={false}
-              maxLength={6}
-              placeholder="ABC-DEF"
-              value={code}
-              disabled={working}
-              onChange={(event) => onCodeChange(event.target.value)}
-              aria-invalid={formError ? true : undefined}
-              className="h-14 w-full flex-1 rounded-2xl border border-line-strong bg-surface-2 px-4 text-center font-mono text-2xl font-semibold uppercase tracking-[0.3em] text-fg placeholder:text-faint/60 focus:border-accent focus:outline-none sm:text-left"
-              data-testid="join-code-input"
-            />
-            <Button
-              type="submit"
-              variant="primary"
-              size="lg"
-              className="sm:w-auto"
-              loading={working}
-              disabled={working}
-              icon={<IconArrowRight />}
-            >
-              Connect
-            </Button>
-          </div>
-          <p className="mt-2 text-xs text-faint">
-            Codes use letters and numbers only (no 0, 1, I, or O) and expire quickly.
-          </p>
-        </form>
-
-        <div className="my-6 flex items-center gap-3 text-xs text-faint">
-          <span className="h-px flex-1 bg-line" aria-hidden="true" />
-          or scan a QR code
-          <span className="h-px flex-1 bg-line" aria-hidden="true" />
-        </div>
-
-        <div className="flex flex-col items-center gap-3">
-          <div
-            className={
-              scanning
-                ? "relative w-full max-w-sm overflow-hidden rounded-2xl border border-line-strong bg-black"
-                : "hidden"
-            }
-          >
-            <video
-              ref={videoRef}
-              className="aspect-square w-full object-cover"
-              muted
-              playsInline
-              aria-label="Camera preview for QR scanning"
-            />
-            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-              <div className="relative h-3/5 w-3/5 rounded-2xl border-2 border-accent/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]">
-                <span className="absolute inset-x-0 top-0 h-0.5 animate-scan-line bg-accent" />
-              </div>
+      <Card className="card-sheen animate-fade-up w-full overflow-hidden">
+        <div
+          className="pointer-events-none absolute -right-24 -top-28 h-60 w-60 rounded-full bg-accent/10 blur-3xl"
+          aria-hidden="true"
+        />
+        <div className="relative p-6 sm:p-9">
+          <div className="flex items-start gap-4">
+            <span className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl border border-accent/30 bg-[linear-gradient(160deg,var(--c-accent-soft),transparent)] text-2xl text-accent shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]">
+              <IconQr />
+            </span>
+            <div>
+              <p className="text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-faint">
+                Pairing
+              </p>
+              <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-fg sm:text-3xl">
+                Join a session
+              </h1>
+              <p className="mt-1.5 text-sm leading-relaxed text-muted">
+                Enter the 6-character code shown on the other device, or scan its QR code. Only join
+                devices you trust.
+              </p>
             </div>
-            <p className="absolute inset-x-0 bottom-0 bg-black/55 px-3 py-2 text-center text-xs text-white">
-              {scannerStatus === "starting" ? "Starting camera…" : "Point the camera at the pairing QR code"}
-            </p>
           </div>
 
-          {scannerError && (
-            <Notice tone="warn" icon={<IconAlert />} className="w-full text-left">
-              {scannerError}
+          {displayError && (
+            <Notice tone="danger" icon={<IconAlert />} className="mt-5">
+              {displayError}
             </Notice>
           )}
 
-          {scanning ? (
-            <Button variant="secondary" icon={<IconX />} onClick={stopScanner}>
-              Stop camera
-            </Button>
-          ) : (
-            <Button
-              variant="secondary"
-              icon={<IconCamera />}
-              onClick={() => {
-                setScanError(null);
-                void startScanner();
-              }}
-              disabled={working}
+          <form onSubmit={onSubmit} className="mt-6" noValidate>
+            <label
+              htmlFor="pairing-code-input"
+              className="text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-faint"
             >
-              Scan QR code with camera
-            </Button>
-          )}
-          <p className="flex items-center gap-1.5 text-center text-xs text-faint">
-            <IconCheckCircle className="text-sm text-ok" />
-            Camera frames are processed on this device and never uploaded.
-          </p>
-        </div>
+              Pairing code
+            </label>
+            <div className="mt-2.5 flex flex-col gap-2 sm:flex-row">
+              <input
+                id="pairing-code-input"
+                name="code"
+                type="text"
+                inputMode="text"
+                autoCapitalize="characters"
+                autoCorrect="off"
+                autoComplete="off"
+                spellCheck={false}
+                maxLength={6}
+                placeholder="ABC-DEF"
+                value={code}
+                disabled={working}
+                onChange={(event) => onCodeChange(event.target.value)}
+                aria-invalid={formError ? true : undefined}
+                className="h-16 w-full rounded-2xl border border-line-strong bg-surface-2/70 px-4 text-center font-mono text-[1.7rem] font-semibold uppercase tracking-[0.32em] text-fg shadow-[inset_0_1px_2px_rgba(0,0,0,0.18)] transition-all placeholder:text-faint/80 focus:border-accent/70 focus:outline-none focus:ring-4 focus:ring-accent/15 sm:flex-1 sm:text-left"
+                data-testid="join-code-input"
+              />
+              <Button
+                type="submit"
+                variant="primary"
+                size="lg"
+                className="h-16 sm:w-auto sm:rounded-2xl"
+                loading={working}
+                disabled={working}
+                icon={<IconArrowRight />}
+              >
+                Connect
+              </Button>
+            </div>
+            <p className="mt-2.5 text-xs text-faint">
+              Codes use letters and numbers only (no 0, 1, I, or O) and expire quickly.
+            </p>
+          </form>
 
-        <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5 text-sm">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-1.5 text-muted underline-offset-4 hover:text-fg hover:underline"
-          >
-            <IconArrowLeft />
-            Back home
-          </Link>
-          <Link to="/pair?intent=send" className="text-muted underline-offset-4 hover:text-fg hover:underline">
-            Start a new session instead
-          </Link>
+          <div className="my-7 flex items-center gap-3 text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-faint">
+            <span className="h-px flex-1 bg-line" aria-hidden="true" />
+            or scan a QR code
+            <span className="h-px flex-1 bg-line" aria-hidden="true" />
+          </div>
+
+          <div className="flex flex-col items-center gap-3.5">
+            <div
+              className={
+                scanning
+                  ? "relative w-full max-w-sm overflow-hidden rounded-3xl border border-line-strong bg-black shadow-[0_24px_60px_-28px_rgba(0,0,0,0.8)]"
+                  : "hidden"
+              }
+            >
+              <video
+                ref={videoRef}
+                className="aspect-square w-full object-cover"
+                muted
+                playsInline
+                aria-label="Camera preview for QR scanning"
+              />
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                <div className="relative h-3/5 w-3/5 rounded-2xl border-2 border-accent/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.4)]">
+                  <span className="absolute inset-x-0 top-0 h-0.5 animate-scan-line bg-accent shadow-[0_0_12px_var(--c-accent)]" />
+                  <span className="absolute -left-px -top-px h-5 w-5 rounded-tl-2xl border-l-[3px] border-t-[3px] border-accent" />
+                  <span className="absolute -right-px -top-px h-5 w-5 rounded-tr-2xl border-r-[3px] border-t-[3px] border-accent" />
+                  <span className="absolute -bottom-px -left-px h-5 w-5 rounded-bl-2xl border-b-[3px] border-l-[3px] border-accent" />
+                  <span className="absolute -bottom-px -right-px h-5 w-5 rounded-br-2xl border-b-[3px] border-r-[3px] border-accent" />
+                </div>
+              </div>
+              <p className="absolute inset-x-0 bottom-0 bg-black/60 px-3 py-2 text-center text-xs text-white backdrop-blur-sm">
+                {scannerStatus === "starting"
+                  ? "Starting camera…"
+                  : "Point the camera at the pairing QR code"}
+              </p>
+            </div>
+
+            {scannerError && (
+              <Notice tone="warn" icon={<IconAlert />} className="w-full text-left">
+                {scannerError}
+              </Notice>
+            )}
+
+            {scanning ? (
+              <Button variant="secondary" icon={<IconX />} onClick={stopScanner}>
+                Stop camera
+              </Button>
+            ) : (
+              <Button
+                variant="secondary"
+                icon={<IconCamera />}
+                onClick={() => {
+                  setScanError(null);
+                  void startScanner();
+                }}
+                disabled={working}
+              >
+                Scan QR code with camera
+              </Button>
+            )}
+            <p className="flex items-center gap-1.5 text-center text-xs text-faint">
+              <IconCheckCircle className="text-sm text-ok" />
+              Camera frames are processed on this device and never uploaded.
+            </p>
+          </div>
+
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5 text-sm">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1.5 rounded-full text-muted underline-offset-4 transition-colors hover:text-fg hover:underline"
+            >
+              <IconArrowLeft />
+              Back home
+            </Link>
+            <Link
+              to="/pair?intent=send"
+              className="rounded-full text-muted underline-offset-4 transition-colors hover:text-fg hover:underline"
+            >
+              Start a new session instead
+            </Link>
+          </div>
         </div>
       </Card>
     </div>

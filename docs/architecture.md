@@ -1,6 +1,6 @@
 # Architecture
 
-FOSI Drop is a browser-first, peer-to-peer file transfer system. Two devices
+Handoff is a browser-first, peer-to-peer file transfer system. Two devices
 pair through a small signaling server and then move file bytes directly over an
 encrypted WebRTC DataChannel. There are no accounts, no databases, and no file
 uploads to the server.

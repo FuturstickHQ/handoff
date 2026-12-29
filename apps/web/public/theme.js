@@ -13,7 +13,7 @@
     }
     document.documentElement.dataset.theme = theme === "light" ? "light" : "dark";
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", theme === "light" ? "#f4f6f9" : "#07090d");
+    if (meta) meta.setAttribute("content", theme === "light" ? "#f2f5f9" : "#05070b");
   } catch {
     document.documentElement.dataset.theme = "dark";
   }

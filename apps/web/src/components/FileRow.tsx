@@ -26,7 +26,7 @@ export function FileTypeTile({ name, mime, className }: { name: string; mime: st
   return (
     <span
       className={cx(
-        "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border text-lg",
+        "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border text-lg shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]",
         CATEGORY_CLASSES[category],
         className,
       )}
@@ -102,7 +102,7 @@ export function FileRow({ file, showProgress = true, onRetry, retryLabel = "Retr
   const hasProgress = showProgress && active;
 
   return (
-    <li className={cx("flex items-start gap-3 py-3", className)}>
+    <li className={cx("flex items-start gap-3 py-3.5", className)}>
       <FileTypeTile name={file.name} mime={file.mime} />
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-3">
@@ -111,9 +111,9 @@ export function FileRow({ file, showProgress = true, onRetry, retryLabel = "Retr
               {displayName}
             </p>
             <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-faint">
-              <span>{formatBytes(file.size)}</span>
+              <span className="tabular-nums">{formatBytes(file.size)}</span>
               {file.size > 0 && (file.status === "sending" || file.status === "receiving") && (
-                <span>
+                <span className="tabular-nums">
                   {formatBytes(file.bytesTransferred)} of {formatBytes(file.size)} ({Math.floor(percent)}%)
                 </span>
               )}
@@ -137,7 +137,7 @@ export function FileRow({ file, showProgress = true, onRetry, retryLabel = "Retr
         </div>
 
         {hasProgress && (
-          <div className="mt-2">
+          <div className="mt-2.5">
             <ProgressBar
               value={file.status === "verifying" ? null : percent}
               indeterminate={file.status === "verifying"}
@@ -148,7 +148,7 @@ export function FileRow({ file, showProgress = true, onRetry, retryLabel = "Retr
         )}
 
         {file.error && (
-          <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-danger">
+          <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs text-danger">
             <IconAlert className="text-sm" />
             <span className="min-w-0 flex-1">{file.error}</span>
             {onRetry && file.status === "failed" && (

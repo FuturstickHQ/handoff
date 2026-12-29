@@ -1,16 +1,18 @@
 name: Feature request
-description: Suggest an idea or improvement for FOSI Drop.
+description: Suggest an idea or improvement for Handoff.
 title: "feat: "
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        FOSI Drop is intentionally small and privacy-first: 1:1 transfers, direct over WebRTC, no accounts, no cloud storage, and no fake UI metrics. Before proposing a feature, consider whether it fits those principles — explain how if it is a change to them.
+        Handoff is intentionally small and privacy-first: 1:1 transfers, direct over WebRTC, no accounts, no cloud storage, and no fake UI metrics. Before proposing a feature, consider whether it fits those principles — explain how if it is a change to them.
+
+        Have an open-ended question or idea? Try [GitHub Discussions](https://github.com/Futurstick2/fosi-drop/discussions) first. For support options, see [SUPPORT.md](https://github.com/Futurstick2/fosi-drop/blob/main/.github/SUPPORT.md).
   - type: textarea
     id: problem
     attributes:
-      label: Problem or use case
+      label: Problem statement
       description: What are you trying to do, and what gets in the way today?
     validations:
       required: true
@@ -18,13 +20,20 @@ body:
     id: proposal
     attributes:
       label: Proposed solution
-      description: Describe the behavior you would like. Include alternatives you considered.
+      description: Describe the behavior you would like to see.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: What other approaches or workarounds did you consider, and why are they not enough?
     validations:
       required: true
   - type: dropdown
-    id: component
+    id: category
     attributes:
-      label: Area
+      label: Feature category
       options:
         - Pairing / sessions
         - Transfer reliability / protocol
@@ -32,20 +41,27 @@ body:
         - Saving files
         - UI / accessibility
         - Security / privacy
+        - Share mode / tunnels
         - Self-hosting / deployment
         - Documentation
+        - Other
     validations:
       required: true
   - type: textarea
     id: principles
     attributes:
       label: Fit with project principles
-      description: Does this keep files out of the signaling server, avoid accounts/cloud storage, keep status honest, and respect browser limits? Note anything that would need to change.
+      description: Does this keep files out of the signaling server, avoid accounts and cloud storage, keep status honest, and respect browser limits? Note anything that would need to change.
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Mockups, examples from other tools, related issues, or anything else that helps explain the request. Remove personal data and secrets.
   - type: checkboxes
     id: checks
     attributes:
       label: Checklist
       options:
-        - label: I searched existing issues and this has not been proposed.
+        - label: I searched existing issues and discussions and this has not already been proposed.
           required: true
         - label: I am willing to help implement or test this if maintainers agree on the approach.

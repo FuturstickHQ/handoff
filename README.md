@@ -1,8 +1,8 @@
-# FOSI Drop
+# Handoff
 
-**Your files. Your devices. Directly.**
+**Move files. No limits.**
 
-FOSI Drop is an open-source, browser-first, peer-to-peer file transfer platform
+Handoff is an open-source, browser-first, peer-to-peer file transfer platform
 by **FOSI (Futurstick Open Source Initiative)**. Pair two devices with a QR
 code or a short code and send files directly over an encrypted WebRTC
 connection — no accounts, no mandatory cloud uploads, and no file bytes through
@@ -14,7 +14,7 @@ server and Caddy.
 > [Limitations](#limitations) and [Browser support](#browser-support) for what
 > is intentionally out of scope.
 
-## Why FOSI Drop
+## Why Handoff
 
 - **Direct by default.** File bytes travel over an encrypted WebRTC
   DataChannel (DTLS-SRTP) between the two devices. The signaling server only
@@ -95,6 +95,39 @@ Configuration is read from the environment. Copy `.env.example` to `.env` to
 customize anything; the signaling dev/start scripts load the repository-root
 `.env` automatically when present (`--env-file-if-exists`).
 
+### No hosting? Share from this device
+
+Two devices on different networks can use Handoff without deploying anything:
+one device runs Handoff and a temporary public tunnel, and the other device
+opens the link.
+
+```bash
+pnpm share
+```
+
+`pnpm share` builds the app, serves the web client and signaling on one local
+port, opens a public HTTPS tunnel, and prints a link such as
+`https://<random>.trycloudflare.com`. It supports:
+
+- **Cloudflare Quick Tunnel** (`cloudflared`) — free, no account required.
+- **ngrok** — uses your ngrok account's authtoken. The free tier may show a
+  one-time "Visit Site" notice before the page loads.
+
+`auto` (the default) prefers `cloudflared` and falls back to `ngrok`. Use
+`--tunnel cloudflared|ngrok` to pick one, `--port <port>` to change the local
+port (the next free port is used if it is busy), and `--skip-build` to reuse an
+existing build. Installation hints are printed if the provider is missing, or
+see `pnpm share --help`.
+
+Open the **public link** on both devices — the pairing QR code and join link
+use that address, so the host should use it too instead of `localhost`. Keep
+the window open while transferring; `Ctrl+C` stops sharing. Only signaling and
+the web app pass through the tunnel: file bytes still travel directly between
+the two devices over the encrypted WebRTC DataChannel. No TURN relay is
+configured in share mode, so networks with strict NAT/firewalls that block
+direct WebRTC connections need a relay (see
+[docs/self-hosting.md](docs/self-hosting.md#optional-turn-relay-with-coturn)).
+
 ### Try it in 60 seconds
 
 1. Window A: click **Send files** → a QR code and a code like `K7M-2QX`
@@ -110,6 +143,7 @@ customize anything; the signaling dev/start scripts load the repository-root
 ## Features
 
 ### Pairing and sessions
+
 - 1:1 sessions with host-chosen intent (`send` → host sends, `receive` → host
   receives)
 - QR code generation, copyable link, manual 6-character code (unambiguous
@@ -120,6 +154,7 @@ customize anything; the signaling dev/start scripts load the repository-root
   resume signaling and rejoin the same session
 
 ### Transfer
+
 - Multi-file selection, folder selection, drag-and-drop including dropped
   folders (relative paths displayed)
 - SHA-256 per-file hashing (streamed for large files) and manifest with sizes,
@@ -137,6 +172,7 @@ customize anything; the signaling dev/start scripts load the repository-root
 - "New transfer" after completion without re-pairing
 
 ### Saving
+
 - **File System Access API** (Chromium desktop): stream each verified file
   into a file chosen via `showSaveFilePicker`, or all files into a folder via
   `showDirectoryPicker` (deduplicated names, no full-file memory buffer)
@@ -144,6 +180,7 @@ customize anything; the signaling dev/start scripts load the repository-root
   and staggered download-all flows and sanitized, unique file names
 
 ### UI
+
 - Dark-first design with light and system themes, pre-paint theme bootstrap to
   avoid flashing, Space Grotesk + Inter variable fonts bundled locally
 - Responsive layout for desktop and mobile, accessible labels/focus states,
@@ -158,6 +195,7 @@ customize anything; the signaling dev/start scripts load the repository-root
   and unsupported-camera situations
 
 ### Platform and security
+
 - Zod-validated Socket.IO events and HTTP API; strict `Origin` allowlist for
   both
 - Rate limits per socket and per IP, separate caps for creates/joins, payload
@@ -204,14 +242,14 @@ Every variable, its default, and its valid range is documented in
 [docs/self-hosting.md](docs/self-hosting.md#required-env-values-for-compose).
 Summary:
 
-| Area             | Variables                                                                                              |
-| ---------------- | ------------------------------------------------------------------------------------------------------ |
-| Signaling server | `NODE_ENV`, `HOST`, `PORT`, `WEB_ORIGIN`, `TRUST_PROXY_HOPS`, `LOG_LEVEL`                               |
-| Sessions/limits  | `SESSION_TTL`, `DISCONNECT_GRACE`, `PAIRED_SESSION_TTL_HOURS`, `MAX_SESSIONS`, `MAX_SESSION_PEERS` (2) |
+| Area             | Variables                                                                                                                   |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Signaling server | `NODE_ENV`, `HOST`, `PORT`, `WEB_ORIGIN`, `WEB_DIST_DIR`, `TRUST_PROXY_HOPS`, `LOG_LEVEL`                                   |
+| Sessions/limits  | `SESSION_TTL`, `DISCONNECT_GRACE`, `PAIRED_SESSION_TTL_HOURS`, `MAX_SESSIONS`, `MAX_SESSION_PEERS` (2)                      |
 | Rate limits      | `RATE_LIMIT_WINDOW_MS`, `RATE_LIMIT_MAX_EVENTS`, `RATE_LIMIT_MAX_JOINS`, `RATE_LIMIT_MAX_CREATES`, `MAX_CONNECTIONS_PER_IP` |
-| ICE / TURN       | `STUN_SERVERS`, `TURN_URLS`, `TURN_SECRET`, `TURN_TTL`, `TURN_USERNAME`, `TURN_CREDENTIAL`              |
-| Web build        | `VITE_SIGNALING_URL` (build-time), `VITE_DEV_SIGNALING_TARGET` (dev proxy target)                      |
-| Docker Compose   | `DOMAIN`, `PUBLIC_URL`, `LOCAL_DOMAIN`                                                                  |
+| ICE / TURN       | `STUN_SERVERS`, `TURN_URLS`, `TURN_SECRET`, `TURN_TTL`, `TURN_USERNAME`, `TURN_CREDENTIAL`                                  |
+| Web build        | `VITE_SIGNALING_URL` (build-time), `VITE_DEV_SIGNALING_TARGET` (dev proxy target)                                           |
+| Docker Compose   | `DOMAIN`, `PUBLIC_URL`, `LOCAL_DOMAIN`                                                                                      |
 
 Invalid signaling configuration fails fast at startup without echoing secret
 values.
@@ -229,6 +267,8 @@ packages/
 infra/
   reverse-proxy/       Caddyfile, Caddyfile.internal, shared site.caddy
   coturn/              turnserver.conf.example
+scripts/
+  share.mjs            one-command local hosting + public tunnel (`pnpm share`)
 docs/                  architecture, protocol, security, self-hosting, browser support
 .github/               CI workflow, issue and pull request templates
 docker-compose.yml     production stack (signaling + web/Caddy + optional coturn)
@@ -237,29 +277,31 @@ docker-compose.local.yml  local HTTPS override with Caddy's internal CA
 
 ## Scripts
 
-| Command                              | Description                                                     |
-| ------------------------------------ | --------------------------------------------------------------- |
-| `pnpm dev`                           | Build packages; run signaling (`tsx watch`) and Vite dev server |
-| `pnpm build`                         | Build packages, signaling bundle, and production web app        |
-| `pnpm build:packages`                | Build `packages/*` only                                         |
-| `pnpm typecheck`                     | Build packages and typecheck every workspace                    |
-| `pnpm lint`                          | ESLint across the repository                                    |
-| `pnpm test`                          | Build packages and run all Vitest suites                        |
-| `pnpm test:e2e`                      | Build packages + signaling and run Playwright E2E               |
-| `pnpm --filter @fosi-drop/web test:e2e` | Run Playwright E2E (signaling must be built first)           |
-| `pnpm audit`                         | Audit dependencies (high/critical)                              |
-| `pnpm format`                        | Prettier write                                                  |
+| Command                                 | Description                                                                               |
+| --------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `pnpm dev`                              | Build packages; run signaling (`tsx watch`) and Vite dev server                           |
+| `pnpm share`                            | Build, serve locally, and share over a public Cloudflare/ngrok tunnel (no hosting needed) |
+| `pnpm build`                            | Build packages, signaling bundle, and production web app                                  |
+| `pnpm build:packages`                   | Build `packages/*` only                                                                   |
+| `pnpm typecheck`                        | Build packages and typecheck every workspace                                              |
+| `pnpm lint`                             | ESLint across the repository                                                              |
+| `pnpm test`                             | Build packages and run all Vitest suites                                                  |
+| `pnpm test:e2e`                         | Build packages + signaling and run Playwright E2E                                         |
+| `pnpm --filter @fosi-drop/web test:e2e` | Run Playwright E2E (signaling must be built first)                                        |
+| `pnpm audit`                            | Audit dependencies (high/critical)                                                        |
+| `pnpm format`                           | Prettier write                                                                            |
 
 ## Testing
 
-- **Unit and integration tests — 84 total, all passing:**
+- **Unit and integration tests — 86 total, all passing:**
   - `packages/protocol`: 10 tests (schemas, pairing helpers, framing)
   - `packages/shared`: 5 tests (formatting, sanitization, device info)
   - `packages/transfer-engine`: 13 tests (transfer flow, integrity failure,
     drop/retry, pause/resume/cancel, resume, re-offer, session reset, stale
     partial data)
-  - `apps/signaling`: 18 tests (session lifecycle, Origin checks, rate limits,
-    resume/reconnect, TURN credentials, health endpoints)
+  - `apps/signaling`: 20 tests (session lifecycle, Origin checks, rate limits,
+    resume/reconnect, TURN credentials, health endpoints, single-process static
+    web serving with its own CSP)
   - `apps/web`: 38 tests (client config, transfer store, settings store, file
     helpers, save helpers, QR parsing, session store logic)
 - **End-to-end tests — 5 scenarios, all passing (Playwright + Chromium):** real
@@ -296,11 +338,11 @@ docker-compose.local.yml  local HTTPS override with Caddy's internal CA
   `X-Content-Type-Options: nosniff`, `Referrer-Policy`, and a restrictive
   `Permissions-Policy`.
 - Full threat model and self-hoster checklist: [docs/security.md](docs/security.md).
-  Report vulnerabilities privately per [SECURITY.md](SECURITY.md).
+  Report vulnerabilities privately per [SECURITY.md](.github/SECURITY.md).
 
 ## Browser support
 
-FOSI Drop targets current Chromium-based browsers, Firefox, and Safari
+Handoff targets current Chromium-based browsers, Firefox, and Safari
 (desktop and mobile) with WebRTC DataChannel and IndexedDB. Saving uses
 streaming File System Access pickers when present (Chromium desktop) and
 honest Blob-download fallbacks elsewhere. Camera QR scanning, Wake Lock, and
@@ -346,19 +388,20 @@ We would rather state these plainly than overpromise:
   no-Docker setup, operations, troubleshooting
 - [Browser support](docs/browser-support.md) — feature matrix, saving modes,
   storage, mobile caveats
-- [Contributing](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md) ·
-  [Security policy](SECURITY.md)
+- [Contributing](.github/CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md) ·
+  [Security policy](.github/SECURITY.md) · [Support](.github/SUPPORT.md)
 
 ## Contributing
 
-Contributions are welcome! Read [CONTRIBUTING.md](CONTRIBUTING.md) for the
-project principles, development workflow, testing expectations, and coding
-conventions. By participating you agree to the
+Contributions are welcome! Read [CONTRIBUTING.md](.github/CONTRIBUTING.md) for
+the project principles, development workflow, testing expectations, and coding
+conventions. For questions and support, see
+[SUPPORT.md](.github/SUPPORT.md). By participating you agree to the
 [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## License
 
-FOSI Drop is free software licensed under the
+Handoff is free software licensed under the
 **GNU Affero General Public License v3.0 only (AGPL-3.0-only)**. See
 [LICENSE](LICENSE). If you run a modified version as a network service, the
 AGPL requires you to offer its source to users of that service.
@@ -366,4 +409,4 @@ AGPL requires you to offer its source to users of that service.
 ---
 
 Built with care by **FOSI — Futurstick Open Source Initiative**.
-Your files. Your devices. Directly.
+Move files. No limits.

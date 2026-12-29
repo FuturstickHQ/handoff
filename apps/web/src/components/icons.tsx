@@ -250,29 +250,30 @@ export const IconCheckCircle = (p: IconProps) => (
   </Svg>
 );
 
-/** FOSI Drop brand mark: a drop with an upward transfer arrow. */
+/** Handoff brand mark: two opposing transfer arrows for a clean hand-off between devices. */
 export function LogoMark({ className = "h-8 w-8" }: { className?: string }) {
   return (
     <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
       <defs>
-        <linearGradient id="fosi-logo-grad" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id="handoff-logo-grad" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="50" y2="50">
           <stop offset="0" stopColor="var(--c-accent)" />
           <stop offset="1" stopColor="var(--c-violet)" />
         </linearGradient>
       </defs>
-      <rect width="64" height="64" rx="17" fill="var(--c-surface-2)" stroke="var(--c-line-strong)" strokeWidth="1.5" />
-      <path
-        d="M32 11c7 9.5 13.5 17 13.5 26.5A13.5 13.5 0 0 1 32 51a13.5 13.5 0 0 1-13.5-13.5C18.5 28 25 20.5 32 11Z"
-        fill="url(#fosi-logo-grad)"
-      />
-      <path
-        d="M25.5 38.5 32 32l6.5 6.5M32 32v13"
+      <rect width="64" height="64" rx="18" fill="var(--c-surface-2)" stroke="var(--c-line-strong)" strokeWidth="1.5" />
+      <rect x="1.5" y="1.5" width="61" height="61" rx="16.5" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+      <g
         fill="none"
-        stroke="var(--c-accent-ink)"
-        strokeWidth="3.4"
+        stroke="url(#handoff-logo-grad)"
+        strokeWidth="5"
         strokeLinecap="round"
         strokeLinejoin="round"
-      />
+      >
+        <path d="M15 24h31" />
+        <path d="m39 17 7 7-7 7" />
+        <path d="M49 40H18" />
+        <path d="m25 33-7 7 7 7" />
+      </g>
     </svg>
   );
 }
@@ -282,8 +283,8 @@ export function Logo({ compact = false }: { compact?: boolean }) {
     <span className="inline-flex items-center gap-2.5">
       <LogoMark className="h-8 w-8" />
       {!compact && (
-        <span className="font-display text-[1.15rem] font-semibold tracking-tight text-fg">
-          FOSI <span className="text-accent">Drop</span>
+        <span className="hidden font-display text-[1.15rem] font-semibold tracking-tight text-fg sm:inline">
+          Hand<span className="text-accent">off</span>
         </span>
       )}
     </span>

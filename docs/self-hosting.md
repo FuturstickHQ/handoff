@@ -1,6 +1,6 @@
 # Self-hosting
 
-FOSI Drop is designed to be self-hosted with minimal moving parts:
+Handoff is designed to be self-hosted with minimal moving parts:
 
 - **web** — the built static web app served by Caddy, which also terminates
   HTTPS and proxies signaling (`/api/*`, `/socket.io/*`, `/healthz`, `/readyz`)
@@ -9,6 +9,27 @@ FOSI Drop is designed to be self-hosted with minimal moving parts:
   connections are impossible
 
 There are no databases, no volume mounts for app data, and no accounts.
+
+## No hosting: share from your device
+
+If you just want to send files between two devices without running a server,
+run this on one of them:
+
+```bash
+pnpm share
+```
+
+It builds the app, starts one local process serving both the web client and
+signaling (`WEB_DIST_DIR=apps/web/dist`), opens a public HTTPS tunnel with
+Cloudflare Quick Tunnel (`cloudflared`) or ngrok, and prints the public URL.
+Open that URL on both devices; pair as usual. The tunnel only carries the web
+app and signaling — file bytes still flow directly between the devices over
+WebRTC. Close the window (or press `Ctrl+C`) when done. See
+[the README](../README.md#no-hosting-share-from-this-device) for options.
+
+Tunnel providers only forward traffic; they are not trusted with file contents.
+No TURN relay is configured in share mode, so networks that block direct WebRTC
+connections need a relay (see [Optional: TURN relay](#optional-turn-relay-with-coturn)).
 
 ## Prerequisites
 
@@ -75,7 +96,7 @@ the `signaling` container by `docker-compose.yml`. The important ones:
 | `RATE_LIMIT_MAX_CREATES`   | `10`                        | 1–1000 session creates per window (per socket and per IP)                  |
 | `STUN_SERVERS`             | two Google STUN servers     | Comma-separated `stun:` URLs; set empty to disable                         |
 | `LOG_LEVEL`                | `info`                      | `debug`, `info`, `warn`, `error`, `silent`                                 |
-| `MAX_SESSION_PEERS`        | `2`                         | Fixed at 2 (FOSI Drop is strictly 1:1)                                     |
+| `MAX_SESSION_PEERS`        | `2`                         | Fixed at 2 (Handoff is strictly 1:1)                                     |
 | `HOST` / `PORT`            | `0.0.0.0` / `8787`          | Internal listen address; not published by Compose                          |
 
 `NODE_ENV` is set to `production` by the compose file. Invalid values make
@@ -227,6 +248,12 @@ connections.
 `pnpm --filter @fosi-drop/signaling start` runs
 `node --env-file-if-exists=../../.env dist/index.js`, which reads the
 repository-root `.env` when present.
+
+To skip the reverse proxy entirely, add `WEB_DIST_DIR=apps/web/dist` (absolute
+or relative to the working directory). The signaling server then serves the
+built web app on the same origin, with its own Content-Security-Policy, cache
+headers, and SPA fallback for extension-less paths. Set `WEB_ORIGIN` to the
+exact origin browsers use.
 
 ### 3. Serve the web app and proxy signaling
 

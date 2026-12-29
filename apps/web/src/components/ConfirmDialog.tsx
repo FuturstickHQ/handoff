@@ -52,16 +52,18 @@ export function ConfirmDialog({
       <button
         type="button"
         aria-label="Close dialog"
-        className="absolute inset-0 cursor-default bg-black/60 backdrop-blur-sm"
+        className="absolute inset-0 cursor-default bg-black/65 backdrop-blur-md"
         onClick={() => {
           if (!busy) onCancel();
         }}
       />
-      <div className="card animate-fade-up relative w-full max-w-md p-6">
+      <div className="card card-sheen animate-fade-up relative w-full max-w-md overflow-hidden p-6 sm:p-7">
         <div
           className={cx(
-            "mb-4 flex h-11 w-11 items-center justify-center rounded-2xl border text-lg",
-            tone === "danger" ? "border-danger/25 bg-danger-soft text-danger" : "border-accent/25 bg-accent-soft text-accent",
+            "mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border text-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]",
+            tone === "danger"
+              ? "border-danger/25 bg-danger-soft text-danger"
+              : "border-accent/25 bg-accent-soft text-accent",
           )}
         >
           <IconAlert />
@@ -70,7 +72,7 @@ export function ConfirmDialog({
           {title}
         </h2>
         <div className="mt-2 text-sm leading-relaxed text-muted">{description}</div>
-        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <div className="mt-7 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="secondary" onClick={onCancel} disabled={busy}>
             {cancelLabel}
           </Button>

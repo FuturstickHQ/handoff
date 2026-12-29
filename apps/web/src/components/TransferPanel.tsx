@@ -65,7 +65,7 @@ const ACTIVE_STATUSES: ReadonlySet<TransferSnapshot["status"]> = new Set([
 function PeerAvatar({ peer }: { peer: PublicPeer }) {
   const initial = peer.displayName.trim().charAt(0).toUpperCase() || "?";
   return (
-    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-accent/25 bg-accent-soft font-display text-lg font-semibold text-accent">
+    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-accent/30 bg-[linear-gradient(160deg,var(--c-accent-soft),color-mix(in_srgb,var(--c-violet)_14%,transparent))] font-display text-lg font-semibold text-accent shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
       {initial}
     </span>
   );
@@ -73,7 +73,7 @@ function PeerAvatar({ peer }: { peer: PublicPeer }) {
 
 function SuccessIcon() {
   return (
-    <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-ok/25 bg-accent-soft text-3xl text-ok">
+    <span className="pulse-rings relative flex h-16 w-16 items-center justify-center rounded-3xl border border-ok/30 bg-accent-soft text-3xl text-ok shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_18px_40px_-18px_var(--c-ok)]">
       <IconCheckCircle />
     </span>
   );
@@ -95,13 +95,16 @@ function FileListCard({
   if (transfer.files.length === 0) return null;
   return (
     <Card className="p-4 sm:p-6">
-      <div className="mb-1 flex items-center justify-between gap-3">
-        <h3 className="font-display text-base font-semibold tracking-tight text-fg">
-          {title} <span className="font-normal text-faint">({transfer.files.length})</span>
+      <div className="mb-1 flex items-center justify-between gap-3 px-1">
+        <h3 className="flex items-center gap-2 font-display text-base font-semibold tracking-tight text-fg">
+          {title}
+          <span className="rounded-full border border-line bg-surface-2/70 px-2 py-0.5 text-[0.68rem] font-semibold tabular-nums text-faint">
+            {transfer.files.length}
+          </span>
         </h3>
-        <span className="text-xs font-medium text-muted">{formatBytes(transfer.totalBytes)}</span>
+        <span className="text-xs font-medium tabular-nums text-muted">{formatBytes(transfer.totalBytes)}</span>
       </div>
-      <ul className="divide-y divide-line">
+      <ul className="divide-y divide-line/80">
         {transfer.files.map((file) => (
           <FileRow
             key={file.fileId}
@@ -257,12 +260,12 @@ export function TransferPanel() {
   const anyAcceptedOnReceiver = transfer.files.some((file) => file.status !== "pending-accept");
 
   const header = (
-    <Card className="p-4 sm:p-5">
+    <Card className="p-3.5 sm:p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <PeerAvatar peer={other} />
           <div className="min-w-0">
-            <p className="text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-faint">
+            <p className="text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-faint">
               {role === "sender" ? "Sending to" : "Receiving from"}
             </p>
             <p className="truncate font-display text-base font-semibold tracking-tight text-fg">
@@ -310,16 +313,20 @@ export function TransferPanel() {
     if (status === "idle") {
       body = (
         <>
-          <Card className="p-5 sm:p-7">
-            <div className="flex items-start gap-4">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-accent/25 bg-accent-soft text-2xl text-accent">
+          <Card className="card-sheen overflow-hidden p-5 sm:p-8">
+            <div
+              className="pointer-events-none absolute -right-24 -top-28 h-64 w-64 rounded-full bg-accent/10 blur-3xl"
+              aria-hidden="true"
+            />
+            <div className="relative flex items-start gap-4">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-accent/30 bg-[linear-gradient(160deg,var(--c-accent-soft),transparent)] text-2xl text-accent shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]">
                 <IconUpload />
               </span>
               <div>
-                <h1 className="font-display text-2xl font-semibold tracking-tight text-fg">
+                <h1 className="font-display text-2xl font-semibold tracking-tight text-fg sm:text-[1.75rem]">
                   Send files to {other.displayName}
                 </h1>
-                <p className="mt-1 text-sm leading-relaxed text-muted">
+                <p className="mt-1.5 text-sm leading-relaxed text-muted">
                   Pick files or a folder. {other.displayName} reviews them first and nothing is
                   transferred until they accept.
                 </p>
@@ -327,22 +334,22 @@ export function TransferPanel() {
             </div>
 
             {!connection.channelOpen && (
-              <Notice tone="info" icon={<Spinner className="h-4 w-4" />} className="mt-5">
+              <Notice tone="info" icon={<Spinner className="h-4 w-4" />} className="relative mt-5">
                 Setting up the encrypted connection to {other.displayName}… You can already choose
                 files; they will be sent as soon as the channel is ready.
               </Notice>
             )}
 
-            <div className="mt-6">
+            <div className="relative mt-6">
               <FileDropzone limits={limits} onFiles={(files) => void startSendingFiles(files)} />
             </div>
           </Card>
 
-          <Card className="p-5 sm:p-6">
+          <Card className="p-5 sm:p-7">
             <h2 className="font-display text-base font-semibold tracking-tight text-fg">
               What happens next
             </h2>
-            <ol className="mt-4 grid gap-4 sm:grid-cols-3">
+            <ol className="mt-4 grid gap-3 sm:grid-cols-3">
               {[
                 {
                   icon: <IconShield />,
@@ -360,14 +367,19 @@ export function TransferPanel() {
                   text: "Files stream over an encrypted WebRTC data channel. They never pass through the signaling server.",
                 },
               ].map((step, index) => (
-                <li key={step.title} className="rounded-2xl border border-line bg-surface-2/40 p-4">
-                  <div className="flex items-center gap-2 text-accent">
-                    <span className="text-lg">{step.icon}</span>
-                    <span className="text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-faint">
+                <li
+                  key={step.title}
+                  className="rounded-2xl border border-line bg-surface-2/40 p-4 transition-colors hover:border-line-strong"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-accent/20 bg-accent-soft text-base text-accent">
+                      {step.icon}
+                    </span>
+                    <span className="text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-faint">
                       Step {index + 1}
                     </span>
                   </div>
-                  <p className="mt-2 text-sm font-medium text-fg">{step.title}</p>
+                  <p className="mt-3 text-sm font-medium text-fg">{step.title}</p>
                   <p className="mt-1 text-xs leading-relaxed text-muted">{step.text}</p>
                 </li>
               ))}
@@ -378,7 +390,7 @@ export function TransferPanel() {
     } else if (status === "hashing") {
       body = (
         <>
-          <Card className="p-5 sm:p-7">
+          <Card className="card-sheen p-5 sm:p-8">
             <div className="flex items-start gap-4">
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-violet/25 bg-violet/10 text-2xl text-violet">
                 <Spinner className="h-5 w-5" />
@@ -387,16 +399,16 @@ export function TransferPanel() {
                 <h1 className="font-display text-2xl font-semibold tracking-tight text-fg">
                   Preparing your files…
                 </h1>
-                <p className="mt-1 text-sm leading-relaxed text-muted">
+                <p className="mt-1.5 text-sm leading-relaxed text-muted">
                   Computing SHA-256 checksums locally. Large files can take a moment — nothing has
                   been sent yet.
                 </p>
               </div>
             </div>
-            <div className="mt-5">
+            <div className="mt-6">
               <ProgressBar value={null} indeterminate label="Preparing files" />
             </div>
-            <div className="mt-5 flex justify-end">
+            <div className="mt-6 flex justify-end">
               <Button variant="secondary" onClick={() => setDialog("cancel")}>
                 Cancel
               </Button>
@@ -408,9 +420,16 @@ export function TransferPanel() {
     } else if (status === "awaiting-accept" || status === "connecting") {
       body = (
         <>
-          <Card className="p-5 sm:p-7">
+          <Card className="card-sheen p-5 sm:p-8">
             <div className="flex items-start gap-4">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-warn/25 bg-warn/10 text-2xl text-warn">
+              <span
+                className={cx(
+                  "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border text-2xl",
+                  status === "awaiting-accept"
+                    ? "border-warn/25 bg-warn/10 text-warn"
+                    : "border-accent/25 bg-accent-soft text-accent",
+                )}
+              >
                 {status === "awaiting-accept" ? (
                   <IconShield />
                 ) : (
@@ -423,14 +442,14 @@ export function TransferPanel() {
                     ? `Waiting for ${other.displayName} to accept`
                     : `Connecting to ${other.displayName}…`}
                 </h1>
-                <p className="mt-1 text-sm leading-relaxed text-muted">
+                <p className="mt-1.5 text-sm leading-relaxed text-muted">
                   {status === "awaiting-accept"
                     ? `${other.displayName} can see the list below and must approve it before any file data is sent.`
                     : "Your files are ready. The request will be delivered as soon as the encrypted connection is established."}
                 </p>
               </div>
             </div>
-            <div className="mt-5 flex justify-end">
+            <div className="mt-6 flex justify-end">
               <Button variant="secondary" onClick={() => setDialog("cancel")}>
                 Cancel transfer
               </Button>
@@ -446,8 +465,8 @@ export function TransferPanel() {
       const verifying = status === "verifying";
       body = (
         <>
-          <Card className="p-5 sm:p-7">
-            <div className="flex flex-wrap items-start justify-between gap-4">
+          <Card className="card-sheen p-5 sm:p-8">
+            <div className="flex flex-wrap items-start justify-between gap-5">
               <div className="flex min-w-0 items-start gap-4">
                 <span
                   className={cx(
@@ -469,7 +488,7 @@ export function TransferPanel() {
                           ? "Reconnecting…"
                           : `Sending to ${other.displayName}`}
                   </h1>
-                  <p className="mt-1 text-sm text-muted">
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted">
                     {verifying
                       ? `${other.displayName} is checking each file's SHA-256 checksum.`
                       : status === "paused"
@@ -481,10 +500,10 @@ export function TransferPanel() {
                 </div>
               </div>
               <div className="text-right">
-                <p className="font-display text-3xl font-semibold tabular-nums tracking-tight text-fg">
+                <p className="text-gradient-accent font-display text-4xl font-semibold tabular-nums tracking-tight sm:text-5xl">
                   {Math.floor(percent)}%
                 </p>
-                <p className="mt-0.5 text-xs text-muted tabular-nums">
+                <p className="mt-1 text-xs text-muted tabular-nums">
                   {formatBytes(transfer.bytesTransferred)} of {formatBytes(transfer.totalBytes)}
                 </p>
               </div>
@@ -497,19 +516,20 @@ export function TransferPanel() {
               </Notice>
             )}
 
-            <div className="mt-5">
-              <ProgressBar value={percent} label="Transfer progress" />
+            <div className="mt-6">
+              <ProgressBar value={percent} className="h-2.5" label="Transfer progress" />
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-muted">
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
                 {status === "transferring" && metrics.speedBytesPerSec !== null ? (
                   <>
-                    <span className="tabular-nums">
-                      Speed <span className="font-medium text-fg">{formatSpeed(metrics.speedBytesPerSec)}</span>
+                    <span className="inline-flex items-center gap-2 rounded-xl border border-line bg-surface-2/50 px-3 py-2 tabular-nums">
+                      Speed{" "}
+                      <span className="font-semibold text-fg">{formatSpeed(metrics.speedBytesPerSec)}</span>
                     </span>
-                    <span className="tabular-nums">
-                      Time left <span className="font-medium text-fg">{eta ?? "—"}</span>
+                    <span className="inline-flex items-center gap-2 rounded-xl border border-line bg-surface-2/50 px-3 py-2 tabular-nums">
+                      Time left <span className="font-semibold text-fg">{eta ?? "—"}</span>
                     </span>
                   </>
                 ) : (
@@ -550,10 +570,11 @@ export function TransferPanel() {
     } else if (status === "completed") {
       body = (
         <>
-          <Card className="p-6 sm:p-8">
-            <div className="flex flex-col items-center text-center">
+          <Card className="card-sheen overflow-hidden p-6 sm:p-10">
+            <div className="pointer-events-none absolute -top-24 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-accent/12 blur-3xl" aria-hidden="true" />
+            <div className="relative flex flex-col items-center text-center">
               <SuccessIcon />
-              <Badge tone="ok" className="mt-4">
+              <Badge tone="ok" className="mt-5">
                 Verified by {other.displayName}
               </Badge>
               <h1 className="mt-3 font-display text-2xl font-semibold tracking-tight text-fg sm:text-3xl">
@@ -564,7 +585,7 @@ export function TransferPanel() {
                 {formatBytes(transfer.totalBytes)}) reached {other.displayName} and passed SHA-256
                 verification on the receiving device.
               </p>
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+              <div className="mt-7 flex flex-wrap items-center justify-center gap-2">
                 <Button variant="primary" icon={<IconUpload />} onClick={prepareNewTransfer}>
                   Send more files
                 </Button>
@@ -594,20 +615,20 @@ export function TransferPanel() {
             : "Something went wrong while sending. You can retry the failed files or choose them again.");
       body = (
         <>
-          <Card className="p-6 sm:p-8">
+          <Card className="card-sheen p-6 sm:p-8">
             <div className="flex items-start gap-4">
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-danger/25 bg-danger-soft text-2xl text-danger">
                 <IconAlert />
               </span>
               <div className="min-w-0 flex-1">
                 <h1 className="font-display text-2xl font-semibold tracking-tight text-fg">{title}</h1>
-                <p className="mt-1 text-sm leading-relaxed text-muted">{description}</p>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted">{description}</p>
                 {transfer.files.some((file) => file.status === "failed") && transfer.canRetry && (
                   <p className="mt-2 text-xs text-faint">
                     Retry a failed file below, or choose your files again to start over.
                   </p>
                 )}
-                <div className="mt-5 flex flex-wrap gap-2">
+                <div className="mt-6 flex flex-wrap gap-2">
                   <Button
                     variant="primary"
                     icon={<IconUpload />}
@@ -641,15 +662,19 @@ export function TransferPanel() {
 
     if (status === "idle" || (status === "reconnecting" && transfer.files.length === 0)) {
       body = (
-        <Card className="p-6 sm:p-9">
-          <div className="flex flex-col items-center text-center">
-            <div className="relative flex h-20 w-20 items-center justify-center rounded-3xl border border-line bg-surface-2/60 text-3xl text-accent">
+        <Card className="card-sheen overflow-hidden p-6 sm:p-12">
+          <div
+            className="pointer-events-none absolute -top-28 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-accent/10 blur-3xl"
+            aria-hidden="true"
+          />
+          <div className="relative flex flex-col items-center text-center">
+            <div className="pulse-rings flex h-20 w-20 items-center justify-center rounded-3xl border border-accent/30 bg-[linear-gradient(160deg,var(--c-accent-soft),color-mix(in_srgb,var(--c-violet)_14%,transparent))] text-3xl text-accent shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
               <IconDownload />
-              <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full border border-line bg-surface text-[0.6rem] text-ok">
-                <span className="h-2 w-2 animate-soft-pulse rounded-full bg-ok" />
-              </span>
             </div>
-            <h1 className="mt-5 font-display text-2xl font-semibold tracking-tight text-fg">
+            <p className="mt-7 text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-faint">
+              Ready to receive
+            </p>
+            <h1 className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-fg sm:text-[1.7rem]">
               {status === "reconnecting" || !connection.channelOpen || peerOffline
                 ? `Waiting for ${other.displayName} to reconnect`
                 : `Waiting for ${other.displayName} to choose files`}
@@ -676,19 +701,23 @@ export function TransferPanel() {
       const reconnectingNow = status === "reconnecting";
       body = (
         <>
-          <Card className="p-5 sm:p-7">
-            <div className="flex flex-wrap items-start justify-between gap-4">
+          <Card className="card-sheen overflow-hidden p-5 sm:p-8">
+            <div
+              className="pointer-events-none absolute -right-24 -top-28 h-64 w-64 rounded-full bg-violet/12 blur-3xl"
+              aria-hidden="true"
+            />
+            <div className="relative flex flex-wrap items-start justify-between gap-4">
               <div className="flex min-w-0 items-start gap-4">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-violet/25 bg-violet/10 text-2xl text-violet">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-violet/30 bg-violet/10 text-2xl text-violet shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]">
                   <IconDownload />
                 </span>
                 <div className="min-w-0">
                   <Badge tone="violet">Incoming transfer</Badge>
-                  <h1 className="mt-2 font-display text-2xl font-semibold tracking-tight text-fg">
+                  <h1 className="mt-2.5 font-display text-2xl font-semibold tracking-tight text-fg">
                     {other.displayName} wants to send you {transfer.files.length}{" "}
                     {transfer.files.length === 1 ? "file" : "files"}
                   </h1>
-                  <p className="mt-1 text-sm leading-relaxed text-muted">
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted">
                     Total size {formatBytes(transfer.totalBytes)}. Review the list below, then accept
                     to start receiving. Nothing is transferred until you accept.
                   </p>
@@ -731,8 +760,8 @@ export function TransferPanel() {
       const verifying = status === "verifying";
       body = (
         <>
-          <Card className="p-5 sm:p-7">
-            <div className="flex flex-wrap items-start justify-between gap-4">
+          <Card className="card-sheen p-5 sm:p-8">
+            <div className="flex flex-wrap items-start justify-between gap-5">
               <div className="flex min-w-0 items-start gap-4">
                 <span
                   className={cx(
@@ -754,7 +783,7 @@ export function TransferPanel() {
                           ? "Reconnecting…"
                           : `Receiving from ${other.displayName}`}
                   </h1>
-                  <p className="mt-1 text-sm text-muted">
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted">
                     {verifying
                       ? "Checking each file's SHA-256 checksum against the sender's manifest."
                       : status === "paused"
@@ -766,10 +795,10 @@ export function TransferPanel() {
                 </div>
               </div>
               <div className="text-right">
-                <p className="font-display text-3xl font-semibold tabular-nums tracking-tight text-fg">
+                <p className="text-gradient-accent font-display text-4xl font-semibold tabular-nums tracking-tight sm:text-5xl">
                   {Math.floor(percent)}%
                 </p>
-                <p className="mt-0.5 text-xs text-muted tabular-nums">
+                <p className="mt-1 text-xs text-muted tabular-nums">
                   {formatBytes(transfer.bytesTransferred)} of {formatBytes(transfer.totalBytes)}
                 </p>
               </div>
@@ -782,19 +811,20 @@ export function TransferPanel() {
               </Notice>
             )}
 
-            <div className="mt-5">
-              <ProgressBar value={percent} label="Transfer progress" />
+            <div className="mt-6">
+              <ProgressBar value={percent} className="h-2.5" label="Transfer progress" />
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-muted">
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
                 {status === "transferring" && metrics.speedBytesPerSec !== null ? (
                   <>
-                    <span className="tabular-nums">
-                      Speed <span className="font-medium text-fg">{formatSpeed(metrics.speedBytesPerSec)}</span>
+                    <span className="inline-flex items-center gap-2 rounded-xl border border-line bg-surface-2/50 px-3 py-2 tabular-nums">
+                      Speed{" "}
+                      <span className="font-semibold text-fg">{formatSpeed(metrics.speedBytesPerSec)}</span>
                     </span>
-                    <span className="tabular-nums">
-                      Time left <span className="font-medium text-fg">{eta ?? "—"}</span>
+                    <span className="inline-flex items-center gap-2 rounded-xl border border-line bg-surface-2/50 px-3 py-2 tabular-nums">
+                      Time left <span className="font-semibold text-fg">{eta ?? "—"}</span>
                     </span>
                   </>
                 ) : (
@@ -835,10 +865,14 @@ export function TransferPanel() {
     } else if (status === "completed") {
       body = (
         <>
-          <Card className="p-6 sm:p-8">
-            <div className="flex flex-col items-center text-center">
+          <Card className="card-sheen overflow-hidden p-6 sm:p-10">
+            <div
+              className="pointer-events-none absolute -top-24 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-accent/12 blur-3xl"
+              aria-hidden="true"
+            />
+            <div className="relative flex flex-col items-center text-center">
               <SuccessIcon />
-              <Badge tone="ok" className="mt-4">
+              <Badge tone="ok" className="mt-5">
                 SHA-256 verified
               </Badge>
               <h1 className="mt-3 font-display text-2xl font-semibold tracking-tight text-fg sm:text-3xl">
@@ -870,7 +904,7 @@ export function TransferPanel() {
                 </Notice>
               )}
 
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+              <div className="mt-7 flex flex-wrap items-center justify-center gap-2">
                 <Button
                   variant="primary"
                   icon={<IconDownload />}
@@ -908,7 +942,7 @@ export function TransferPanel() {
             renderTrailing={(file) => {
               if (savedIds.has(file.fileId)) {
                 return (
-                  <span className="inline-flex items-center gap-1 text-xs font-medium text-ok">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-ok/25 bg-accent-soft px-2.5 py-1 text-xs font-medium text-ok">
                     <IconCheck className="text-sm" />
                     {isFsa ? "Saved" : "Downloaded"}
                   </span>
@@ -933,7 +967,7 @@ export function TransferPanel() {
     } else if (status === "failed") {
       body = (
         <>
-          <Card className="p-6 sm:p-8">
+          <Card className="card-sheen p-6 sm:p-8">
             <div className="flex items-start gap-4">
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-danger/25 bg-danger-soft text-2xl text-danger">
                 <IconAlert />
@@ -942,11 +976,11 @@ export function TransferPanel() {
                 <h1 className="font-display text-2xl font-semibold tracking-tight text-fg">
                   The transfer didn&apos;t finish
                 </h1>
-                <p className="mt-1 text-sm leading-relaxed text-muted">
+                <p className="mt-1.5 text-sm leading-relaxed text-muted">
                   {transfer.error ??
                     "Something went wrong while receiving. Retry the failed files below — already received data is kept."}
                 </p>
-                <div className="mt-5 flex flex-wrap gap-2">
+                <div className="mt-6 flex flex-wrap gap-2">
                   <Button variant="secondary" icon={<IconTrash />} onClick={() => void doCancel()}>
                     Discard transfer
                   </Button>
@@ -970,7 +1004,7 @@ export function TransferPanel() {
           ? transfer.error ?? "You declined this transfer. No data was received."
           : transfer.error ?? "The transfer was canceled. Partial data was removed from this browser.";
       body = (
-        <Card className="p-6 sm:p-8">
+        <Card className="card-sheen p-6 sm:p-10">
           <div className="flex flex-col items-center text-center">
             <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-line bg-surface-2 text-2xl text-muted">
               {status === "rejected" ? <IconShield /> : <IconAlert />}

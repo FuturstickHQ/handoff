@@ -2,7 +2,7 @@ export const PROTOCOL_VERSION = 1 as const;
 
 /** Hard limits shared by client and server. */
 export const LIMITS = {
-  /** Maximum peers in one session. FOSI Drop is intentionally 1:1. */
+  /** Maximum peers in one session. Handoff is intentionally 1:1. */
   MAX_SESSION_PEERS: 2,
   MAX_DISPLAY_NAME: 40,
   MAX_FILES_PER_TRANSFER: 500,
