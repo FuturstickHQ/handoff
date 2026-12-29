@@ -2,7 +2,7 @@
 # Build from the repository root:
 #   docker build -f apps/web/Dockerfile -t fosi-drop-web .
 
-FROM node:22-alpine AS build
+FROM node:26-alpine AS build
 ENV PNPM_HOME=/pnpm \
     PATH=/pnpm:$PATH \
     npm_config_store_dir=/pnpm/store \
