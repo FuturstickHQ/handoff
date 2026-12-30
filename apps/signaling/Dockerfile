@@ -2,7 +2,7 @@
 # Build from the repository root:
 #   docker build -f apps/signaling/Dockerfile -t fosi-drop-signaling .
 
-FROM node:22-alpine AS build
+FROM node:26-alpine AS build
 ENV PNPM_HOME=/pnpm \
     PATH=/pnpm:$PATH \
     npm_config_store_dir=/pnpm/store \
@@ -32,7 +32,7 @@ RUN pnpm --filter @fosi-drop/protocol build \
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     pnpm --filter @fosi-drop/signaling deploy --prod /out
 
-FROM node:22-alpine AS runtime
+FROM node:26-alpine AS runtime
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
     PORT=8787
